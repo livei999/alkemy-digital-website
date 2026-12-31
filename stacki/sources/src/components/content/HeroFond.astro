@@ -1,0 +1,28 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{render && <div class="hero-fond_wrap" aria-hidden="true" />}
+
+<style is:global>
+  @layer components {
+    .hero-fond_wrap {
+      background-image:
+        radial-gradient(
+          120% 90% at 85% 10%,
+          var(--bain-pastel) 0,
+          transparent 55%
+        ),
+        radial-gradient(
+          70% 60% at 100% 100%,
+          var(--bain-vert) 0,
+          transparent 45%
+        );
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && content && (
+  <mark class="a-valider_wrap">
+    <Fragment set:html={content} />
+  </mark>
+)}
+
+<style is:global>
+  @layer components {
+    .a-valider_wrap {
+      padding: 0.1em 0.4em;
+      font-size: 0.8em;
+      font-weight: var(--primary-medium);
+      background-color: var(--warning-soft);
+      color: var(--warning);
+      border-bottom: var(--border-width) dashed currentcolor;
+    }
+  }
+</style>

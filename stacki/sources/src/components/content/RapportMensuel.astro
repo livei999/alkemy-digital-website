@@ -1,0 +1,171 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Report title. */
+  titre?: string;
+  /** Calls taken each week, separated by commas. */
+  semaines?: string;
+  /** Appointments proposed. */
+  rendezVous?: string;
+  /** Emergencies reported. */
+  urgences?: string;
+  /** Texts sent. */
+  sms?: string;
+  /** Extra usage billed. */
+  supplement?: string;
+}
+
+const {
+  render = true,
+  titre = "Rapport mensuel · chauffagiste",
+  semaines = "9, 14, 11, 12",
+  rendezVous = "18",
+  urgences = "3",
+  sms = "64 sur 100 inclus",
+  supplement = "0 €",
+} = Astro.props;
+
+const appels = semaines
+  .split(",")
+  .map((n) => Number(n.trim()))
+  .filter((n) => Number.isFinite(n) && n >= 0);
+const total = appels.reduce((a, b) => a + b, 0);
+const plafond = Math.max(...appels, 1);
+---
+
+{render && appels.length > 0 && (
+  <div
+    class="rapport_wrap"
+    role="group"
+    aria-label="Exemple de rapport mensuel, données fictives"
+  >
+    <div class="rapport_tete">
+      <p class="text-style-h6">{titre}</p>
+      <span class="rapport_etiquette text-style-small">Données fictives</span>
+    </div>
+    <dl class="rapport_chiffres">
+      <div>
+        <dt class="text-style-small">appels pris par l'assistant</dt>
+        <dd class="text-style-h3">{total}</dd>
+      </div>
+      <div>
+        <dt class="text-style-small">rendez-vous proposés</dt>
+        <dd class="text-style-h3">{rendezVous}</dd>
+      </div>
+      <div>
+        <dt class="text-style-small">urgences signalées</dt>
+        <dd class="text-style-h3">{urgences}</dd>
+      </div>
+    </dl>
+    <p class="text-style-small">Appels pris, par semaine</p>
+    <ol class="rapport_barres">
+      {appels.map((n, i) => (
+        <li class="rapport_semaine text-style-small">
+          <span>{n}</span>
+          <span
+            class="rapport_barre"
+            style={`--_h: ${(n / plafond) * 7}rem`}
+            aria-hidden="true"
+          />
+          <span>
+            <abbr title={`Semaine ${i + 1}`}>S{i + 1}</abbr>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <dl class="rapport_pied text-style-small">
+      <div>
+        <dt>SMS envoyés</dt>
+        <dd>{sms}</dd>
+      </div>
+      <div>
+        <dt>Consommation facturée en plus</dt>
+        <dd>{supplement}</dd>
+      </div>
+    </dl>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .rapport_wrap {
+      display: grid;
+      gap: var(--space-5);
+      width: 100%;
+      padding: var(--space-5);
+      background-color: var(--background-2);
+      border-radius: var(--radius-main);
+      text-align: start;
+
+      .rapport_tete {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .rapport_etiquette {
+        padding: 0.4rem 0.6rem;
+        background-color: var(--text);
+        color: var(--background);
+        border-radius: 0.25rem;
+      }
+
+      .rapport_chiffres {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+        & > div {
+          display: flex;
+          flex-direction: column-reverse;
+          justify-content: flex-end;
+          gap: 0.75rem;
+        }
+        & dt {
+          color: var(--text-2);
+        }
+      }
+
+      .rapport_barres {
+        display: flex;
+        align-items: end;
+        gap: var(--space-3);
+      }
+
+      .rapport_semaine {
+        flex: 1;
+        display: grid;
+        justify-items: center;
+        gap: 0.5rem;
+        & abbr {
+          color: var(--text-2);
+          text-decoration: none;
+        }
+      }
+
+      .rapport_barre {
+        width: 100%;
+        height: var(--_h);
+        background-color: var(--highlight);
+        border-radius: 0.25rem 0.25rem 0 0;
+      }
+
+      .rapport_pied {
+        display: grid;
+        gap: 0.75rem;
+        padding-top: var(--space-4);
+        border-top: var(--border-width) solid var(--border);
+        & > div {
+          display: flex;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+        & dt {
+          color: var(--text-2);
+        }
+      }
+    }
+  }
+</style>

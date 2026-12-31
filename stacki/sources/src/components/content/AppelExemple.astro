@@ -1,0 +1,72 @@
+---
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Tag naming the AI. */
+  etiquette?: string;
+  /** Line beside the tag. */
+  mention?: string;
+  /** Caption below the call. */
+  legende?: string;
+}
+
+const {
+  render = true,
+  etiquette = "Intelligence artificielle",
+  mention = "Appel fictif · voix de synthèse",
+  legende = "Transcription d'un appel d'exemple.",
+} = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && content && (
+  <figure class="appel-exemple_wrap">
+    <p class="appel-exemple_tete text-style-small">
+      <span class="appel-exemple_etiquette">{etiquette}</span>
+      <span>{mention}</span>
+    </p>
+    <Fragment set:html={content} />
+    <figcaption class="appel-exemple_legende text-style-small">
+      {legende}
+    </figcaption>
+  </figure>
+)}
+
+<style is:global>
+  @layer components {
+    .appel-exemple_wrap {
+      display: grid;
+      gap: var(--space-4);
+      width: 100%;
+      padding: var(--space-5) var(--space-5) var(--space-6);
+      background-color: var(--background-2);
+      border-radius: var(--radius-drop);
+      text-align: start;
+
+      .appel-exemple_tete {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-2);
+      }
+
+      .appel-exemple_etiquette {
+        padding: 0.25rem 0.5rem;
+        font-weight: var(--primary-bold);
+        background-color: var(--highlight);
+        color: var(--ink);
+        border-radius: 0.25rem;
+      }
+
+      .appel-exemple_legende {
+        padding-top: var(--space-4);
+        padding-inline-end: 3rem;
+        color: var(--text-2);
+        border-top: var(--border-width) solid var(--border);
+      }
+    }
+  }
+</style>

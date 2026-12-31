@@ -1,0 +1,184 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import check from "@/assets/icons/check.svg";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Card title. */
+  titre?: string;
+  /** Caller. */
+  client?: string;
+  /** Request. */
+  demande?: string;
+  /** Emergency. */
+  urgence?: string;
+  /** Address. */
+  adresse?: string;
+  /** Proposed slot. */
+  creneau?: string;
+  /** Line above the button. */
+  consigne?: string;
+  /** Button label. */
+  bouton?: string;
+  /** Message shown once validated. */
+  confirmation?: string;
+}
+
+const {
+  render = true,
+  titre = "Résumé d'appel manqué",
+  client,
+  demande,
+  urgence,
+  adresse,
+  creneau,
+  consigne = "Essayez : validez comme le ferait le responsable.",
+  bouton = "Valider le créneau",
+  confirmation = "Validé par vous.",
+} = Astro.props;
+
+const lignes = [
+  ["Client", client],
+  ["Demande", demande],
+  ["Urgence", urgence],
+  ["Adresse", adresse],
+  ["Créneau", creneau],
+].filter(([, valeur]) => valeur);
+---
+
+{render && lignes.length > 0 && (
+  <div class="carte-resume_wrap theme-invert" role="group" aria-label={titre}>
+    <div class="carte-resume_tete text-style-small">
+      <span class="carte-resume_etiquette">Exemple</span>
+      <span>{titre}</span>
+    </div>
+    <dl class="carte-resume_liste">
+      {lignes.map(([nom, valeur]) => (
+        <div class="carte-resume_ligne">
+          <dt class="text-style-small">{nom}</dt>
+          <dd>{valeur}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="carte-resume_pied" aria-live="polite">
+      <div class="carte-resume_essai">
+        <p class="text-style-small">{consigne}</p>
+        <button class="carte-resume_bouton" type="button">
+          {bouton}
+        </button>
+      </div>
+      <p class="carte-resume_fait" tabindex="-1" hidden>
+        <Icon src={check} variant="small" />
+        <span>{confirmation}</span>
+      </p>
+    </div>
+  </div>
+)}
+
+<script>
+  for (const carte of document.querySelectorAll<HTMLElement>(
+    ".carte-resume_wrap",
+  )) {
+    const essai = carte.querySelector<HTMLElement>(".carte-resume_essai");
+    const fait = carte.querySelector<HTMLElement>(".carte-resume_fait");
+    carte
+      .querySelector(".carte-resume_bouton")
+      ?.addEventListener("click", () => {
+        if (!essai || !fait) return;
+        essai.hidden = true;
+        fait.hidden = false;
+        fait.focus();
+      });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .carte-resume_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      border-radius: var(--radius-drop);
+      box-shadow: 0 2.5rem 5rem -2.5rem rgb(8 38 44 / 45%);
+
+      .carte-resume_tete {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        color: var(--text-2);
+      }
+
+      .carte-resume_etiquette {
+        padding: 0.25rem 0.5rem;
+        font-weight: var(--primary-bold);
+        font-size: 0.75rem;
+        background-color: var(--text);
+        color: var(--background);
+        border-radius: 0.25rem;
+      }
+
+      .carte-resume_ligne {
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        gap: 0.75rem;
+        padding-block: 0.6rem;
+        border-bottom: var(--border-width) dashed var(--border);
+        & dt {
+          color: var(--text-2);
+        }
+        & dd {
+          font-weight: var(--primary-medium);
+        }
+      }
+
+      .carte-resume_pied {
+        padding-bottom: 0.75rem;
+      }
+
+      .carte-resume_essai {
+        display: grid;
+        justify-items: start;
+        gap: 0.75rem;
+        color: var(--text-2);
+      }
+
+      .carte-resume_bouton {
+        min-height: 2.75rem;
+        padding: 0.5rem 1.25rem;
+        font-weight: var(--primary-medium);
+        background-color: var(--humain);
+        color: var(--on-humain);
+        border-radius: var(--radius-round);
+        transition: background-color var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--humain-hover);
+          }
+        }
+      }
+
+      .carte-resume_fait {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        background-color: var(--humain-soft);
+        color: var(--ink);
+        border-radius: var(--radius-small);
+        text-box: normal;
+        & svg {
+          margin-top: 0.25rem;
+          color: var(--humain);
+        }
+      }
+
+      [hidden] {
+        display: none;
+      }
+    }
+  }
+</style>

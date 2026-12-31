@@ -1,0 +1,403 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Missed calls per week on load.
+   *
+   * @min 0
+   * @max 80
+   * @int */
+  appels?: number;
+  /** Share of requests that become jobs on load, in percent.
+   *
+   * @min 5
+   * @max 80
+   * @int */
+  transformation?: number;
+  /** Average job value on load, in euros.
+   *
+   * @min 0
+   * @int */
+  montant?: number;
+  /** Margin on load, in percent.
+   *
+   * @min 5
+   * @max 70
+   * @int */
+  marge?: number;
+  /** Line below the result. */
+  mention?: string;
+}
+
+const {
+  render = true,
+  appels = 5,
+  transformation = 25,
+  montant = 3000,
+  marge = 30,
+  mention = "Estimation faite avec vos chiffres, pas une promesse.",
+} = Astro.props;
+
+const rappels = [
+  { valeur: 20, texte: "Je rappelle presque tout dans l'heure" },
+  { valeur: 40, texte: "Une partie attend le soir ou le lendemain" },
+  { valeur: 60, texte: "Beaucoup restent sans rappel" },
+];
+---
+
+{render && (
+  <div class="calculateur_wrap">
+    <form class="calculateur_form" novalidate>
+      <div class="calculateur_question">
+        <label class="text-style-h6" for="calc-appels">
+          Appels manqués par semaine
+        </label>
+        <p class="calculateur_aide">
+          Appels en absence et messages vocaux pendant que vous êtes sur un
+          chantier. Le journal d'appels de votre portable sur 7&#160;jours donne
+          le chiffre.
+        </p>
+        <div class="calculateur_saisie">
+          <button type="button" data-pas="-1" aria-label="Un appel de moins">
+            −
+          </button>
+          <input
+            id="calc-appels"
+            name="appels"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            max="80"
+            value={appels}
+          />
+          <button type="button" data-pas="1" aria-label="Un appel de plus">
+            +
+          </button>
+          <span>par semaine</span>
+        </div>
+      </div>
+
+      <fieldset class="calculateur_question">
+        <legend class="text-style-h6">
+          Ces appels, vous les rappelez à temps&#160;?
+        </legend>
+        <p class="calculateur_aide">
+          Un particulier qui tombe sur une messagerie appelle souvent
+          l'entreprise suivante. Choisissez ce qui ressemble le plus à votre
+          semaine.
+        </p>
+        <div class="calculateur_choix">
+          {rappels.map(({ valeur, texte }) => (
+            <label class="calculateur_option">
+              <input
+                type="radio"
+                name="rappel"
+                value={valeur}
+                checked={valeur === 40}
+              />
+              <span>{texte}</span>
+              <small>On compte {valeur}&#160;% non rappelés</small>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="calculateur_question">
+        <label class="text-style-h6" for="calc-transformation">
+          Demandes qui deviennent un chantier
+        </label>
+        <p class="calculateur_aide">
+          Sur les demandes que vous traitez, quelle part finit par un devis
+          signé&#160;?
+        </p>
+        <div class="calculateur_saisie">
+          <button type="button" data-pas="-5" aria-label="5 points de moins">
+            −
+          </button>
+          <input
+            id="calc-transformation"
+            name="transformation"
+            type="number"
+            inputmode="numeric"
+            min="5"
+            max="80"
+            value={transformation}
+          />
+          <button type="button" data-pas="5" aria-label="5 points de plus">
+            +
+          </button>
+          <span>%</span>
+        </div>
+      </div>
+
+      <fieldset class="calculateur_question">
+        <legend class="text-style-h6">
+          Ce que vous gagnez sur un chantier
+        </legend>
+        <p class="calculateur_aide">
+          On compte la marge, pas le montant du devis&#160;: c'est elle que vous
+          perdez quand le chantier part ailleurs.
+        </p>
+        <div class="calculateur_paire">
+          <label>
+            Montant moyen d'un chantier, en € HT
+            <input
+              name="montant"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="100"
+              value={montant}
+            />
+          </label>
+          <label>
+            Votre marge sur ce montant, en %
+            <input
+              name="marge"
+              type="number"
+              inputmode="numeric"
+              min="5"
+              max="70"
+              value={marge}
+            />
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="calculateur_resultat">
+      <p class="calculateur_repere">Votre estimation</p>
+      <p class="calculateur_total text-style-h1" data-sortie="perte">
+        –
+      </p>
+      <p>de marge perdue par mois</p>
+      <dl class="calculateur_detail">
+        <div>
+          <dt>Appels manqués par mois</dt>
+          <dd data-sortie="mois">–</dd>
+        </div>
+        <div>
+          <dt>Demandes non rappelées à temps</dt>
+          <dd data-sortie="demandes">–</dd>
+        </div>
+        <div>
+          <dt>Chantiers qui partent ailleurs</dt>
+          <dd data-sortie="chantiers">–</dd>
+        </div>
+        <div>
+          <dt>Marge par chantier</dt>
+          <dd data-sortie="unite">–</dd>
+        </div>
+      </dl>
+      <p class="calculateur_mention text-style-small">{mention}</p>
+      <p class="sr-only" role="status" data-sortie="annonce"></p>
+    </div>
+  </div>
+)}
+
+<script>
+  const entier = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  const decimal = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+
+  for (const calcul of document.querySelectorAll<HTMLElement>(
+    ".calculateur_wrap",
+  )) {
+    const form = calcul.querySelector("form");
+    if (!form) continue;
+    let attente: number | undefined;
+
+    const lire = (nom: string) => {
+      const champ = form.elements.namedItem(nom);
+      if (!(champ instanceof HTMLInputElement)) return 0;
+      const n = Number(champ.value) || 0;
+      return Math.min(
+        champ.max === "" ? Infinity : Number(champ.max),
+        Math.max(champ.min === "" ? 0 : Number(champ.min), n),
+      );
+    };
+    const ecrire = (nom: string, texte: string) => {
+      const sortie = calcul.querySelector(`[data-sortie="${nom}"]`);
+      if (sortie) sortie.textContent = texte;
+    };
+
+    const calculer = () => {
+      const mois = (lire("appels") * 52) / 12;
+      const rappel = Number(new FormData(form).get("rappel"));
+      const demandes = (mois * rappel) / 100;
+      const chantiers = (demandes * lire("transformation")) / 100;
+      const unite = (lire("montant") * lire("marge")) / 100;
+      const perte = `≈ ${entier.format(Math.round((chantiers * unite) / 50) * 50)} €`;
+      ecrire("perte", perte);
+      ecrire("mois", decimal.format(mois));
+      ecrire("demandes", decimal.format(demandes));
+      ecrire("chantiers", decimal.format(chantiers));
+      ecrire("unite", `${entier.format(unite)} €`);
+      return perte;
+    };
+
+    const annoncer = () => {
+      const perte = calculer();
+      clearTimeout(attente);
+      attente = window.setTimeout(
+        () => ecrire("annonce", `${perte} de marge perdue par mois`),
+        700,
+      );
+    };
+
+    form.addEventListener("input", annoncer);
+    form.addEventListener("submit", (event) => event.preventDefault());
+    form.addEventListener("click", (event) => {
+      const bouton =
+        event.target instanceof Element && event.target.closest("[data-pas]");
+      if (!(bouton instanceof HTMLElement)) return;
+      const champ = bouton.parentElement?.querySelector("input");
+      if (!champ) return;
+      const valeur = (Number(champ.value) || 0) + Number(bouton.dataset.pas);
+      champ.value = String(
+        Math.min(Number(champ.max), Math.max(Number(champ.min), valeur)),
+      );
+      annoncer();
+    });
+    calculer();
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .calculateur_wrap {
+      display: grid;
+      gap: var(--space-7) var(--space-8);
+      width: 100%;
+      line-height: 1.45;
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .calculateur_form {
+        display: grid;
+        gap: var(--space-7);
+      }
+
+      .calculateur_question {
+        display: grid;
+        gap: 1rem;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        & > legend {
+          padding: 0;
+          margin-bottom: 1rem;
+        }
+      }
+
+      .calculateur_aide {
+        color: var(--text-2);
+      }
+
+      .calculateur_saisie {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        & button {
+          width: 3rem;
+          height: 3rem;
+          font-size: 1.25rem;
+          text-align: center;
+          border: var(--border-width) solid var(--border-strong);
+          border-radius: var(--radius-round);
+        }
+        & input {
+          width: 6rem;
+        }
+      }
+
+      input[type="number"] {
+        min-height: 3rem;
+        padding: 0.5rem 0.875rem;
+        font-weight: var(--primary-medium);
+        color: inherit;
+        background-color: var(--light-100);
+        border: var(--border-width) solid var(--border-strong);
+        border-radius: var(--radius-small);
+      }
+
+      .calculateur_choix {
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      .calculateur_option {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.25rem 0.75rem;
+        padding: 0.875rem 1rem;
+        background-color: var(--light-100);
+        border: var(--border-width) solid var(--border-strong);
+        border-radius: var(--radius-small);
+        cursor: pointer;
+        & input {
+          width: 1.125rem;
+          height: 1.125rem;
+          margin-top: 0.2rem;
+          accent-color: var(--highlight);
+        }
+        & small {
+          grid-column: 2;
+          color: var(--text-2);
+        }
+        &:has(:checked) {
+          background-color: var(--highlight-soft);
+          border-color: var(--highlight);
+        }
+      }
+
+      .calculateur_paire {
+        display: grid;
+        gap: 1rem;
+        align-items: end;
+        @media (width >= 30rem) {
+          grid-template-columns: 1fr 1fr;
+        }
+        & label {
+          display: grid;
+          gap: 0.5rem;
+        }
+        & input {
+          width: 100%;
+        }
+      }
+
+      .calculateur_resultat {
+        display: grid;
+        gap: var(--space-4);
+        padding: var(--space-6) var(--space-6) var(--space-7);
+        background-color: var(--light-300);
+        border-radius: var(--radius-drop);
+        @media (width >= 64rem) {
+          position: sticky;
+          top: calc(var(--nav-height) + 1.5rem);
+        }
+      }
+
+      .calculateur_repere,
+      .calculateur_mention,
+      .calculateur_detail dt {
+        color: var(--text-2);
+      }
+
+      .calculateur_detail > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 0.75rem;
+        border-top: var(--border-width) solid
+          color-mix(in srgb, var(--text) 18%, transparent);
+        & dd {
+          font-weight: var(--primary-medium);
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+</style>

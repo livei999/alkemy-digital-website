@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "entries": [
+    "accueil-v7.astro",
+    "index.astro",
+    "Offres.astro",
+    "example-components.astro",
+    "404.astro"
+  ]
+}

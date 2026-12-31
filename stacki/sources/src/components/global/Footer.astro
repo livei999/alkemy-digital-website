@@ -1,0 +1,143 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import logo from "@/assets/logo/logo-alkemy.svg";
+import { CONTACT_EMAIL, HOME_URL, OFFERS_URL, SITE_NAME } from "@/consts.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+
+const colonnes = [
+  {
+    titre: "Découvrir",
+    liens: [
+      { href: HOME_URL, nom: "Assistant téléphonique" },
+      { href: OFFERS_URL, nom: "Offres" },
+      { href: `${OFFERS_URL}#conseil`, nom: "Conseil" },
+      { href: `${HOME_URL}#calcul`, nom: "Calculateur" },
+      { href: `${HOME_URL}#demo`, nom: "Démo" },
+    ],
+  },
+  {
+    titre: "Contact",
+    liens: [{ href: `mailto:${CONTACT_EMAIL}`, nom: CONTACT_EMAIL }],
+  },
+  {
+    titre: "Informations",
+    liens: [
+      {
+        href: "/mentions-legales/",
+        nom: "Mentions légales et confidentialité",
+      },
+    ],
+  },
+];
+---
+
+{render && (
+  <footer class="footer_wrap theme-dark">
+    <div class="footer_inner">
+      <div class="footer_top">
+        <div class="footer_marque">
+          <a class="footer_logo" href={HOME_URL} aria-label={SITE_NAME}>
+            <Icon src={logo} variant="full-width" />
+          </a>
+          <p>
+            Des outils qui vous appartiennent, installés depuis Lavaur. Réglons
+            vos problèmes essentiels.
+          </p>
+        </div>
+        {colonnes.map(({ titre, liens }) => (
+          <nav aria-label={titre}>
+            <p class="footer_titre">{titre}</p>
+            <ul class="footer_links">
+              {liens.map(({ href, nom }) => (
+                <li>
+                  <a class="footer_link" href={href}>
+                    {nom}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <p class="footer_bottom text-style-small">
+        &copy; {new Date().getFullYear()}&#160;{SITE_NAME} · Lavaur (Tarn) ·
+        Aucun cookie
+      </p>
+    </div>
+  </footer>
+)}
+
+<style is:global>
+  @layer components {
+    .footer_wrap {
+      display: flex;
+      justify-content: center;
+      padding-block: var(--section-space-small);
+      padding-inline: var(--site-margin);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .footer_inner {
+      display: grid;
+      gap: var(--space-7);
+      width: 100%;
+      max-width: var(--max-width-main);
+    }
+
+    .footer_top {
+      display: grid;
+      gap: var(--space-6);
+      @media (width >= 48rem) {
+        grid-template-columns: 1.6fr 1fr 1.2fr 1.2fr;
+      }
+    }
+
+    .footer_marque {
+      display: grid;
+      align-content: start;
+      gap: var(--space-4);
+      max-width: 34ch;
+      line-height: 1.45;
+      color: var(--text-2);
+    }
+
+    .footer_logo {
+      display: block;
+      width: 7.75rem;
+      color: var(--text);
+    }
+
+    .footer_titre {
+      margin-bottom: var(--space-4);
+      color: var(--text-2);
+    }
+
+    .footer_links {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .footer_link {
+      display: inline-block;
+      padding-block: 0.25rem;
+      line-height: 1.4;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .footer_bottom {
+      padding-top: var(--space-5);
+      color: var(--text-2);
+      border-top: var(--border-width) solid var(--border);
+    }
+  }
+</style>

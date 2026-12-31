@@ -1,0 +1,210 @@
+---
+import Button from "@/components/Button.astro";
+import Input from "@/components/form/Input.astro";
+import { CONTACT_EMAIL } from "@/consts.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** First choice, title. */
+  choixAlexia?: string;
+  /** First choice, detail. */
+  detailAlexia?: string;
+  /** Second choice, title. */
+  choixCharles?: string;
+  /** Second choice, detail. */
+  detailCharles?: string;
+  /** Submit label. */
+  bouton?: string;
+}
+
+const {
+  render = true,
+  choixAlexia = "Choisir un créneau avec Alexia, notre IA vocale",
+  detailAlexia = "Elle vous propose les créneaux de Charles. Vous validez celui qui vous convient.",
+  choixCharles = "Être recontacté par Charles",
+  detailCharles = "Il vous écrit pour fixer un moment.",
+  bouton = "Continuer",
+} = Astro.props;
+---
+
+{render && (
+  <form class="form-reservation_wrap" data-contact={CONTACT_EMAIL} novalidate>
+    <div class="form-reservation_champs">
+      <Input
+        label="Prénom"
+        name="prenom"
+        variant="first-name"
+        placeholder=""
+        required
+      />
+      <Input
+        label="E-mail"
+        name="email"
+        variant="email"
+        placeholder=""
+        required
+      />
+    </div>
+    <fieldset class="form-reservation_choix">
+      <legend>Comment préférez-vous continuer&#160;?</legend>
+      <label class="form-reservation_option">
+        <input type="radio" name="suite" value="Alexia" checked />
+        <span>
+          <strong>{choixAlexia}</strong>
+          <span class="text-style-small">{detailAlexia}</span>
+        </span>
+      </label>
+      <label class="form-reservation_option">
+        <input type="radio" name="suite" value="Charles" />
+        <span>
+          <strong>{choixCharles}</strong>
+          <span class="text-style-small">{detailCharles}</span>
+        </span>
+      </label>
+    </fieldset>
+    <p class="form-reservation_erreur" role="alert" hidden>
+      Indiquez votre prénom et une adresse e-mail valide, par exemple
+      nom@entreprise.fr.
+    </p>
+    <p class="form-reservation_mention text-style-small">
+      Votre prénom et votre e-mail servent seulement à répondre à cette demande.
+      Pour les consulter ou les supprimer&#160;:{" "}
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+    <div>
+      <Button type="submit">{bouton}</Button>
+    </div>
+    <p class="form-reservation_suite" role="status" hidden>
+      Votre messagerie s'ouvre avec un message prêt à envoyer. Si rien ne
+      s'ouvre, écrivez à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      .
+    </p>
+  </form>
+)}
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    ".form-reservation_wrap",
+  )) {
+    const erreur = form.querySelector<HTMLElement>(".form-reservation_erreur");
+    const suite = form.querySelector<HTMLElement>(".form-reservation_suite");
+    const champs = [
+      ...form.querySelectorAll<HTMLInputElement>("input.field-control"),
+    ];
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!erreur || !suite) return;
+
+      let premier: HTMLInputElement | undefined;
+      for (const champ of champs) {
+        const ok = champ.value.trim() !== "" && champ.checkValidity();
+        champ.setAttribute("aria-invalid", String(!ok));
+        if (!ok) premier ??= champ;
+      }
+      erreur.hidden = !premier;
+      suite.hidden = true;
+      if (premier) {
+        premier.focus();
+        return;
+      }
+
+      const donnees = new FormData(form);
+      const demande =
+        donnees.get("suite") === "Alexia"
+          ? "Je souhaite choisir un créneau avec Alexia."
+          : "Je souhaite être recontacté par Charles.";
+      const corps = `Bonjour,\n\n${demande}\n\nPrénom : ${donnees.get("prenom")}\nE-mail : ${donnees.get("email")}\n`;
+      suite.hidden = false;
+      location.href = `mailto:${form.dataset.contact}?subject=${encodeURIComponent("Premier échange")}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .form-reservation_wrap {
+      display: grid;
+      gap: var(--space-5);
+      width: 100%;
+      margin-top: var(--space-5);
+      line-height: 1.45;
+
+      .form-reservation_champs {
+        display: grid;
+        gap: var(--space-4);
+        @media (width >= 30rem) {
+          grid-template-columns: 1fr 1fr;
+        }
+        & input {
+          border-color: var(--border-strong);
+        }
+        & input[aria-invalid="true"] {
+          border-color: var(--warning);
+        }
+      }
+
+      .form-reservation_choix {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        & legend {
+          margin-bottom: 0.75rem;
+          padding: 0;
+        }
+      }
+
+      .form-reservation_option {
+        display: flex;
+        gap: 0.75rem;
+        padding: 1rem;
+        background-color: var(--background-2);
+        border-radius: var(--radius-main);
+        cursor: pointer;
+        & input {
+          flex: none;
+          width: 1.25rem;
+          height: 1.25rem;
+          margin-top: 0.1rem;
+          accent-color: var(--highlight);
+        }
+        & strong {
+          display: block;
+          margin-bottom: 0.5rem;
+          font-weight: var(--primary-medium);
+        }
+        & .text-style-small {
+          display: block;
+          color: var(--text-2);
+        }
+      }
+
+      .form-reservation_mention {
+        color: var(--text-2);
+      }
+
+      .form-reservation_erreur,
+      .form-reservation_suite {
+        padding: 1rem;
+        border-radius: var(--radius-small);
+        text-box: normal;
+      }
+
+      .form-reservation_erreur {
+        background-color: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      .form-reservation_suite {
+        background-color: var(--highlight-soft);
+      }
+
+      [hidden] {
+        display: none;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+import Heading from "@/components/typography/Heading.astro";
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Small line above the title. */
+  repere?: string;
+  /** Card title. Supports inline markup. */
+  heading?: string;
+  /** Price or short word. */
+  prix?: string;
+  /** Unit beside the price. */
+  unite?: string;
+  /** Body text. Supports inline markup. */
+  text?: string;
+  /** Closing line. */
+  note?: string;
+  /** Card style. */
+  variant?: "default" | "recommandee";
+}
+
+const {
+  render = true,
+  repere,
+  heading,
+  prix,
+  unite,
+  text,
+  note,
+  variant = "default",
+} = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && heading && (
+  <article class:list={["offre_wrap", variant !== "default" && variant]}>
+    {repere && <p class="offre_repere text-style-small">{repere}</p>}
+    <Heading tag="h3" variant="h5">
+      <Fragment set:html={heading} />
+    </Heading>
+    {prix && (
+      <p class="offre_prix text-style-h3">
+        {prix}
+        {unite && <span class="offre_unite text-style-small">{unite}</span>}
+      </p>
+    )}
+    {text && (
+      <p class="offre_texte">
+        <Fragment set:html={text} />
+      </p>
+    )}
+    <Fragment set:html={content} />
+    {note && <p class="offre_note text-style-small">{note}</p>}
+  </article>
+)}
+
+<style is:global>
+  @layer components {
+    .offre_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+      padding: var(--space-5) var(--space-5) var(--space-6);
+      background-color: var(--background-2);
+      border-radius: var(--radius-main);
+
+      &.recommandee {
+        background-color: var(--highlight-soft);
+        border-radius: var(--radius-drop);
+      }
+
+      & > ul {
+        margin-top: 0;
+      }
+
+      .offre_repere {
+        color: var(--text-2);
+      }
+
+      &.recommandee .offre_repere {
+        color: var(--highlight);
+        font-weight: var(--primary-bold);
+      }
+
+      .offre_unite {
+        margin-inline-start: 0.5rem;
+        letter-spacing: 0;
+      }
+
+      .offre_note {
+        margin-top: auto;
+        padding-top: var(--space-4);
+        padding-inline-end: 2.5rem;
+        font-weight: var(--primary-medium);
+      }
+    }
+  }
+</style>

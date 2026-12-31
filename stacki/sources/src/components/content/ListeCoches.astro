@@ -1,0 +1,57 @@
+---
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** List style. */
+  variant?: "coche" | "tiret";
+}
+
+const { render = true, variant = "coche" } = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && content && (
+  <ul class:list={["liste-coches_wrap", variant !== "coche" && variant]}>
+    <Fragment set:html={content} />
+  </ul>
+)}
+
+<style is:global>
+  @layer components {
+    .liste-coches_wrap {
+      display: grid;
+      gap: 0.75rem;
+      width: 100%;
+      margin-top: var(--space-5);
+      text-align: start;
+
+      & > li {
+        position: relative;
+        padding-inline-start: 2rem;
+        &::before {
+          content: "";
+          position: absolute;
+          inset-inline-start: 0.25rem;
+          top: 0.3em;
+          width: 0.45em;
+          height: 0.8em;
+          border: solid var(--highlight);
+          border-width: 0 0.14em 0.14em 0;
+          rotate: 42deg;
+        }
+      }
+
+      &.tiret > li::before {
+        top: 0.75em;
+        inset-inline-start: 0.1rem;
+        width: 0.8em;
+        height: 0;
+        border-width: 0 0 0.14em;
+        border-color: var(--text-2);
+        rotate: none;
+      }
+    }
+  }
+</style>

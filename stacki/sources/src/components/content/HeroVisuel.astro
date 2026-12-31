@@ -1,0 +1,81 @@
+---
+import Img from "@/components/media/Img.astro";
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Image source. */
+  image?: ImageMetadata | string;
+  /** Image alt text. Omit for decorative images. */
+  imageAlt?: string;
+}
+
+const { render = true, image, imageAlt } = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && image && (
+  <div class="hero-visuel_wrap">
+    <div class="hero-visuel_photo">
+      <Img
+        src={image}
+        alt={imageAlt}
+        variant="constrained"
+        sizes="(min-width: 64rem) 36rem, 100vw"
+        loading="eager"
+        fetchPriority="high"
+      />
+    </div>
+    {content && (
+      <div class="hero-visuel_carte">
+        <Fragment set:html={content} />
+      </div>
+    )}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .hero-visuel_wrap {
+      position: relative;
+      width: 100%;
+
+      .hero-visuel_photo {
+        aspect-ratio: 4 / 3;
+        border-radius: var(--radius-drop);
+        overflow: clip;
+        & > * {
+          width: 100%;
+          height: 100%;
+          object-position: 70% 35%;
+        }
+      }
+
+      .hero-visuel_carte {
+        position: relative;
+        width: min(100% - 1rem, 24rem);
+        margin-top: -4rem;
+      }
+
+      @media (width >= 64rem) {
+        padding-bottom: 6rem;
+
+        .hero-visuel_photo {
+          aspect-ratio: 4 / 5;
+          & > * {
+            object-position: 74% 40%;
+          }
+        }
+
+        .hero-visuel_carte {
+          position: absolute;
+          inset-inline-start: -3rem;
+          bottom: 0;
+          width: 21.5rem;
+          margin-top: 0;
+        }
+      }
+    }
+  }
+</style>
