@@ -11,9 +11,9 @@ import Button from "@/components/Button.astro";
 import Card from "@/components/item/Card.astro";
 import Accordion from "@/components/interactive/Accordion.astro";
 import AccordionItem from "@/components/interactive/AccordionItem.astro";
-import Modal from "@/components/interactive/Modal.astro";
 import HeroFond from "@/components/content/HeroFond.astro";
 import CompteRendu from "@/components/content/CompteRendu.astro";
+import Situation from "@/components/content/Situation.astro";
 import Situations from "@/components/content/Situations.astro";
 import Couches from "@/components/content/Couches.astro";
 import Etapes from "@/components/content/Etapes.astro";
@@ -21,13 +21,12 @@ import Etape from "@/components/content/Etape.astro";
 import ListeCoches from "@/components/content/ListeCoches.astro";
 import Offre from "@/components/content/Offre.astro";
 import FormSituation from "@/components/content/FormSituation.astro";
-import FormReservation from "@/components/content/FormReservation.astro";
 import { HOME_URL } from "@/consts.ts";
 ---
 
 <Layout
   title="Conseil en stratégie IA pour dirigeants de PME"
-  description="Tirer davantage de vos outils actuels avant d'en acheter d'autres. Des séances de travail en visio avec Charles Guillou, 150 € HT de l'heure."
+  description="Décider quoi faire de l'IA dans votre entreprise, outils ouverts. Séance de 2 h à 300 € HT ou Cadrage IA en trois séances à 900 € HT, en visio."
 >
   {/* Hero */}
   <Section theme="dark" paddingTop="small" paddingBottom="small">
@@ -35,19 +34,17 @@ import { HOME_URL } from "@/consts.ts";
     <ContentWrapper variant="columns">
       <Eyebrow>Conseil en stratégie IA · dirigeants de PME</Eyebrow>
       <Heading tag="h1" class="trempage">
-        Tirer davantage de vos outils actuels.
+        Décider quoi faire de l'IA dans votre entreprise, avec vos outils sous
+        les yeux.
       </Heading>
       <Paragraph variant="large" maxWidth={46}>
-        Vous pensez qu'il vous manque un outil d'IA. Souvent, il manque surtout
-        des règles pour ceux que vous payez déjà. On les passe en revue
-        ensemble, et vous décidez ensuite.
+        Des séances en visio avec Charles Guillou, pour dirigeants de PME. On
+        ouvre vos outils ensemble&#160;: ce qui peut s'améliorer se fait devant
+        vous, et si vos outils actuels suffisent, on vous le dit.
       </Paragraph>
       <ButtonWrapper>
-        <Button data-modal-open="reservation">
-          Réserver un premier échange
-        </Button>
-        <Button element="link" href="#situation" emphasis="secondary">
-          Décrire ma situation
+        <Button element="link" href="#situations">
+          Voir si une séance vous serait utile
         </Button>
       </ButtonWrapper>
       <CompteRendu
@@ -73,126 +70,195 @@ import { HOME_URL } from "@/consts.ts";
     </ContentWrapper>
   </Section>
 
-  {/* Situations */}
+  {/* Liste à cocher */}
   <Section id="situations" class="surface-alt">
-    <ContentWrapper variant="columns" reverse>
-      <Eyebrow>Votre quotidien</Eyebrow>
-      <Heading>
-        Dans combien de ces situations vous reconnaissez-vous&#160;?
-      </Heading>
+    <ContentWrapper variant="columns" reverse column1Class="align-self-start">
+      <Eyebrow>Dix situations</Eyebrow>
+      <Heading>Vos outils actuels suffisent-ils&#160;?</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        Aucune ne demande forcément d'acheter quelque chose. Chacune mérite
-        qu'on regarde d'abord ce que vous avez déjà.
+        Vous pensez qu'il vous manque un outil d'IA. Souvent, il manque surtout
+        des règles pour ceux que vous payez déjà.
       </Paragraph>
-      <Situations
-        slot="column2"
-        legende="Les situations où vous vous reconnaissez"
-        situations={`Un devis pour un projet d'IA attend votre réponse, et vous ne savez pas comment le juger.
-Vous payez des abonnements que presque personne n'ouvre.
-La même information est saisie dans deux ou trois logiciels.
-Votre fichier clients existe en plusieurs versions.
-Chacun utilise l'IA de son côté, sans règle commune.
-Votre logiciel propose des automatisations que personne n'a activées.
-Vous finissez le soir ce que la journée n'a pas laissé faire.
-Une personne est la seule à savoir où se trouve l'information.
-Un outil a été acheté, puis abandonné par l'équipe.
-Vous ne savez pas quelles données vous pouvez confier à une IA.`}
-      />
+      <Paragraph maxWidth={46}>
+        Cochez ce qui vous ressemble. Rien n'est enregistré, aucune adresse
+        n'est demandée.
+      </Paragraph>
+      <Situations slot="column2">
+        <Situation
+          texte="Nous payons des abonnements d'IA, mais je ne sais pas vraiment qui s'en sert, ni pour quoi."
+          sujets="7, 1"
+          reglage="Listez vos abonnements d'IA et demandez à chacun lequel il a ouvert cette semaine."
+        />
+        <Situation
+          texte="J'ai reçu un devis pour un projet d'IA et je ne sais pas comment le juger."
+          sujets="2, 4"
+          reglage="Demandez au prestataire, par écrit, ce qui vous reste si vous arrêtez de payer."
+        />
+        <Situation
+          texte="Des collaborateurs collent des documents de clients dans un outil d'IA grand public."
+          sujets="3"
+          reglage="Écrivez en trois lignes ce qui ne se colle jamais dans un outil d'IA, et affichez-le."
+        />
+        <Situation
+          texte="Notre CRM est rempli, mais personne ne s'en sert pour relancer."
+          sujets="7"
+          reglage="Cherchez dans votre CRM la liste des devis sans réponse, et confiez-la à une personne."
+        />
+        <Situation
+          texte="Nos fichiers Excel se contredisent d'une personne à l'autre."
+          sujets="7, 6"
+          reglage="Choisissez le fichier qui fait foi, nommez un responsable et archivez les autres."
+        />
+        <Situation
+          texte="Un prestataire nous propose une IA sur mesure, et je ne sais pas à qui appartiendront l'outil et les données."
+          sujets="4, 5"
+          reglage="Faites ajouter au devis une ligne sur la propriété de l'outil et des données."
+        />
+        <Situation
+          texte="Je veux commencer, mais je ne sais pas par quoi, ni comment savoir si ça marche."
+          sujets="1, 6"
+          reglage="Pendant une semaine, notez le temps passé sur la tâche qui vous pèse le plus."
+        />
+        <Situation
+          texte="Une automatisation a été mise en place un jour ; elle ne tourne plus et personne ne sait pourquoi."
+          sujets="7"
+          reglage="Regardez si le compte qui la faisait tourner existe encore, et si son mot de passe a changé."
+        />
+        <Situation
+          texte="Je me demande quelles données peuvent sortir de l'entreprise, et lesquelles doivent rester chez nous."
+          sujets="3"
+          reglage="Classez vos documents en deux listes : ceux qu'un concurrent pourrait lire, et les autres."
+        />
+        <Situation
+          texte="J'aimerais changer d'outil ou de fournisseur d'IA, mais j'ai peur de tout perdre."
+          sujets="5"
+          reglage="Essayez dès maintenant l'export de vos données, avant de parler de changement."
+        />
+      </Situations>
     </ContentWrapper>
   </Section>
 
-  {/* Bon problème */}
-  <Section>
-    <ContentWrapper variant="columns">
-      <Eyebrow>Par où commencer</Eyebrow>
-      <Heading>Quatre questions avant de parler d'outil.</Heading>
+  {/* Formats */}
+  <Section id="formats">
+    <ContentWrapper variant="sticky-content">
+      <Eyebrow>Ce que vous payez</Eyebrow>
+      <Heading>Deux formats, un même tarif.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        Un projet se défend quand les quatre réponses sont oui. S'il en manque
-        une, une séance suffit, ou rien du tout.
+        150&#160;€ HT de l'heure dans les deux cas. Vous choisissez selon
+        l'ampleur de votre question.
+      </Paragraph>
+      <Paragraph maxWidth={46}>
+        Si vous confiez ensuite une mise en place à Alkemy dans les 60 jours,
+        les heures de conseil sont déduites, jusqu'à 6&#160;h (900&#160;€ HT).
+        La déduction ne s'applique pas aux offres pilotes.
+      </Paragraph>
+      <Grid slot="column2">
+        <Offre
+          repere="Pour une question précise"
+          heading="Séance de 2 h"
+          prix="300 €"
+          unite="HT"
+          text="Relire un devis, remettre en route un outil, poser des règles d'usage."
+          note="Chaque heure en plus : 150 € HT."
+        />
+        <Offre
+          variant="recommandee"
+          repere="Pour décider quoi faire de l'IA"
+          heading="Cadrage IA, trois séances de 2 h"
+          prix="900 €"
+          unite="HT"
+          note="Déduit en entier d'une mise en place signée dans les 60 jours."
+        >
+          <ListeCoches>
+            <li>
+              Faire le point&#160;: où l'IA peut vous aider, où elle n'apporte
+              rien, et ce que vos outils font déjà
+            </li>
+            <li>
+              Vos données et vos fournisseurs&#160;: ce qui peut partir, ce qui
+              doit rester, louer, acheter ou faire construire
+            </li>
+            <li>
+              Par quoi commencer et quoi mesurer&#160;: vous repartez avec un
+              ordre de priorité et une mesure de départ que vous notez vous-même
+            </li>
+          </ListeCoches>
+        </Offre>
+      </Grid>
+    </ContentWrapper>
+  </Section>
+
+  {/* Fin de séance */}
+  <Section class="surface-alt">
+    <ContentWrapper variant="columns" reverse>
+      <Eyebrow>Après l'appel</Eyebrow>
+      <Heading>Ce que vous avez à la fin de chaque séance.</Heading>
+      <ListeCoches slot="column2">
+        <li>La liste des changements faits pendant la séance.</li>
+        <li>
+          Les recommandations, avec les options du marché, y compris celles qui
+          ne viennent pas d'Alkemy.
+        </li>
+        <li>
+          Si une solution d'Alkemy est utile, elle figure parmi les options.
+          Vous demandez un chiffrage seulement si vous le souhaitez.
+        </li>
+      </ListeCoches>
+    </ContentWrapper>
+  </Section>
+
+  {/* Sujets */}
+  <Section id="sujets">
+    <ContentWrapper variant="sticky-content">
+      <Eyebrow>Ce qu'on peut traiter</Eyebrow>
+      <Heading>Sept sujets possibles.</Heading>
+      <Paragraph variant="large" maxWidth={46}>
+        Une séance de 2&#160;h en couvre un ou deux. Le Cadrage IA les prend
+        dans l'ordre.
       </Paragraph>
       <Etapes slot="column2">
         <Etape
-          heading="La tâche revient-elle souvent ?"
-          text="Chaque jour ou chaque semaine, chez les mêmes personnes."
+          repere="1"
+          heading="Faire le point"
+          text="Où l'IA peut aider l'entreprise, et où elle n'apporte rien."
         />
         <Etape
-          heading="Peut-on compter ce qu'elle coûte ?"
-          text="En heures, en ventes perdues ou en trésorerie."
+          repere="2"
+          heading="Relire un devis"
+          text="Ou une proposition d'IA que vous avez déjà reçue."
         />
         <Etape
-          heading="Est-elle indispensable à l'activité ?"
-          text="La régler protège l'entreprise, au-delà du simple confort."
+          repere="3"
+          heading="Les données"
+          text="Ce qui peut partir chez un fournisseur d'IA, ce qui doit rester dans l'entreprise."
         />
         <Etape
-          heading="En parlez-vous déjà ?"
-          text="Un problème que personne ne ressent ne fait pas un bon projet."
+          repere="4"
+          heading="Louer, acheter ou faire construire"
+          text="Ce que chaque option vous coûte, et ce qui vous reste si vous arrêtez."
+        />
+        <Etape
+          repere="5"
+          heading="Choisir ses modèles d'IA et ses fournisseurs"
+          text="Leur origine, leur contrat, la possibilité d'en changer."
+        />
+        <Etape
+          repere="6"
+          heading="Par quoi commencer, et quoi mesurer"
+          text="Un ordre de priorité, et une mesure de départ."
+        />
+        <Etape
+          repere="7"
+          heading="Tirer davantage de vos outils actuels"
+          text="CRM, agendas, fichiers Excel éparpillés, abonnements d'IA, automatisations jamais activées."
         />
       </Etapes>
     </ContentWrapper>
   </Section>
 
-  {/* Sujets */}
-  <Section id="sujets" class="surface-alt">
-    <ContentWrapper variant="columns" reverse>
-      <Eyebrow>Ce qu'on peut traiter</Eyebrow>
-      <Heading>Sept sujets, dans l'ordre qui vous arrange.</Heading>
-      <Paragraph variant="large" maxWidth={46}>
-        Vous choisissez ce qui vous occupe en ce moment. Une séance en couvre un
-        ou deux, rarement plus.
-      </Paragraph>
-      <Accordion slot="column2" openFirst>
-        <AccordionItem heading="Vos outils actuels">
-          <Paragraph>
-            Logiciel de gestion, agenda, tableurs, abonnements IA&#160;: ce qui
-            sert, ce qui fait doublon, ce qui est déjà payé et jamais activé.
-          </Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="Vos données">
-          <Paragraph>
-            Un assistant branché sur trois fichiers clients différents donnera
-            trois réponses différentes. On décide où se trouve la bonne version,
-            et qui la tient à jour.
-          </Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="Un devis IA déjà reçu">
-          <Paragraph>
-            On le lit ligne par ligne&#160;: ce que vous achetez, ce que vous
-            louez, ce qui vous reste si vous arrêtez, et les questions à poser
-            avant de signer.
-          </Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="Louer, acheter ou faire construire">
-          <Paragraph>
-            Un abonnement du marché suffit souvent. Quand ce n'est pas le cas,
-            on compare avec un outil installé sur un serveur à votre nom,
-            entretien compris.
-          </Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="Les règles d'usage pour l'équipe">
-          <Paragraph>
-            Ce qu'on peut confier à une IA, ce qu'on ne lui confie jamais, et
-            qui relit avant l'envoi. Une page, écrite avec vous.
-          </Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="Les tâches à préparer par un outil">
-          <Paragraph>
-            Devis, relances, comptes rendus, tri des demandes&#160;: on repère
-            ce qui se prépare bien, et ce qui doit rester entre vos mains.
-          </Paragraph>
-        </AccordionItem>
-        <AccordionItem heading="Le temps libéré">
-          <Paragraph>
-            Former un nouveau, rappeler un client, rentrer plus tôt&#160;: on
-            décide à quoi il servira avant de lancer quoi que ce soit.
-          </Paragraph>
-        </AccordionItem>
-      </Accordion>
-    </ContentWrapper>
-  </Section>
-
   {/* Schéma */}
   <Section theme="dark">
-    <ContentWrapper variant="columns">
+    <ContentWrapper variant="columns" reverse>
       <Eyebrow>De quoi est fait un assistant</Eyebrow>
       <Heading>L'IA arrive après vos données.</Heading>
       <Paragraph variant="large" maxWidth={46}>
@@ -227,68 +293,36 @@ Vous ne savez pas quelles données vous pouvez confier à une IA.`}
 
   {/* Déroulé */}
   <Section id="seance">
-    <ContentWrapper variant="columns" reverse>
-      <Eyebrow>Une séance</Eyebrow>
-      <Heading>On travaille sur vos écrans, sans diapositives.</Heading>
+    <ContentWrapper variant="columns">
+      <Eyebrow>Comment ça se passe</Eyebrow>
+      <Heading>En visio, sur vos écrans et avec vos accès.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        La séance se passe en visio, avec Charles. Vous partagez votre écran, et
-        les réglages simples se font pendant l'appel.
+        Vous gardez la main sur vos écrans. Une séance n'est ni un avis
+        juridique ni un avis comptable.
       </Paragraph>
       <Etapes slot="column2">
         <Etape
           repere="Avant"
-          heading="Un premier échange gratuit"
-          text="20 à 30 minutes pour savoir si une séance vous serait utile, et sur quel sujet."
-        />
-        <Etape
-          repere="Au début"
-          heading="Votre situation, avec vos mots"
-          text="Ce qui bloque, qui s'en occupe, avec quels outils."
+          heading="Vous réservez et vous réglez"
+          text="Le paiement se fait à la réservation."
         />
         <Etape
           repere="Pendant"
-          heading="On ouvre les outils concernés"
-          text="On regarde ce qu'ils font déjà, on règle ce qui peut l'être, on note le reste."
+          heading="On ouvre vos outils"
+          text="Vous partagez votre écran. Ce qui peut s'améliorer se fait devant vous."
         />
         <Etape
-          repere="À la fin"
-          heading="Vous repartez avec des décisions"
-          text="Ce que vous gardez, ce que vous changez, ce que vous n'achetez pas."
+          repere="Après"
+          heading="Vos données restent chez vous"
+          text="Aucune donnée de votre entreprise n'est copiée chez nous. Nos notes ne contiennent que les constats et les recommandations."
         />
       </Etapes>
     </ContentWrapper>
   </Section>
 
-  {/* Tarif */}
-  <Section id="tarif" class="surface-alt">
-    <ContentWrapper variant="columns">
-      <Eyebrow>Tarif</Eyebrow>
-      <Heading>Une séance peut conclure que vos outils suffisent.</Heading>
-      <Paragraph variant="large" maxWidth={46}>
-        Dans ce cas, on vous le dit et on s'arrête là. Vous payez le temps passé
-        ensemble, sans abonnement ni engagement sur la suite.
-      </Paragraph>
-      <Offre
-        slot="column2"
-        variant="recommandee"
-        repere="En visio, avec Charles"
-        heading="Séance de conseil"
-        prix="150 €"
-        unite="HT / heure"
-        note="Durée minimale : 2 h, soit 300 € HT."
-      >
-        <ListeCoches>
-          <li>Des décisions prises pendant la séance</li>
-          <li>Les réglages simples faits avec vous, en direct</li>
-          <li>Un avis franc, y compris quand il n'y a rien à installer</li>
-        </ListeCoches>
-      </Offre>
-    </ContentWrapper>
-  </Section>
-
   {/* Pour qui */}
-  <Section>
-    <ContentWrapper variant="columns" reverse>
+  <Section class="surface-alt">
+    <ContentWrapper variant="columns" reverse column1Class="align-self-start">
       <Eyebrow>Pour qui</Eyebrow>
       <Heading>Pour décider avant d'acheter.</Heading>
       <Paragraph variant="large" maxWidth={46}>
@@ -317,7 +351,7 @@ Vous ne savez pas quelles données vous pouvez confier à une IA.`}
   </Section>
 
   {/* Questions */}
-  <Section class="surface-alt">
+  <Section>
     <ContentWrapper variant="sticky-content">
       <Eyebrow>Questions fréquentes</Eyebrow>
       <Heading>Ce que les dirigeants veulent savoir d'abord.</Heading>
@@ -331,8 +365,9 @@ Vous ne savez pas quelles données vous pouvez confier à une IA.`}
         </AccordionItem>
         <AccordionItem heading="Allez-vous me vendre un outil à la fin ?">
           <Paragraph>
-            Seulement si les quatre questions du départ ont reçu un oui. Un
-            réglage ou un abonnement que vous avez déjà passe avant.
+            Seulement si vous demandez un chiffrage. Une solution d'Alkemy
+            figure parmi les options quand elle est utile, à côté de celles du
+            marché.
           </Paragraph>
         </AccordionItem>
         <AccordionItem heading="Dois-je préparer quelque chose ?">
@@ -353,14 +388,14 @@ Vous ne savez pas quelles données vous pouvez confier à une IA.`}
     </ContentWrapper>
   </Section>
 
-  {/* Formulaire */}
-  <Section id="situation">
-    <ContentWrapper variant="columns" reverse>
-      <Eyebrow>Votre situation</Eyebrow>
-      <Heading>Décrivez ce qui vous prend du temps.</Heading>
+  {/* Réservation */}
+  <Section id="reserver" class="surface-alt">
+    <ContentWrapper variant="columns" reverse column1Class="align-self-start">
+      <Eyebrow>Réservation</Eyebrow>
+      <Heading>Demandez un créneau.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        Quelques lignes suffisent. Charles vous lit et vous répond, même si la
-        réponse est que vous n'avez pas besoin de nous.
+        Charles vous répond par e-mail avec ses disponibilités. Le nombre de
+        séances par mois est limité, parce que c'est lui qui les fait toutes.
       </Paragraph>
       <FormSituation slot="column2" />
     </ContentWrapper>
@@ -370,14 +405,15 @@ Vous ne savez pas quelles données vous pouvez confier à une IA.`}
   <Section theme="dark">
     <HeroFond slot="background" />
     <ContentWrapper variant="columns">
-      <Eyebrow>Premier échange · gratuit · 20 à 30 min</Eyebrow>
+      <Eyebrow>Avant de réserver</Eyebrow>
       <Heading>Réglons vos problèmes essentiels.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        On regarde ensemble si une séance vous serait utile. Vous décidez après.
+        Vous hésitez encore&#160;? Revenez à la liste des dix situations. Elle
+        vous dira si une séance vaut la peine.
       </Paragraph>
       <ButtonWrapper>
-        <Button data-modal-open="reservation">
-          Réserver un premier échange
+        <Button element="link" href="#situations">
+          Voir si une séance vous serait utile
         </Button>
       </ButtonWrapper>
       <Card
@@ -389,11 +425,4 @@ Vous ne savez pas quelles données vous pouvez confier à une IA.`}
       />
     </ContentWrapper>
   </Section>
-
-  {/* Fenêtre de réservation */}
-  <Modal id="reservation" label="Réserver un premier échange">
-    <Eyebrow>Gratuit · 20 à 30 min</Eyebrow>
-    <Heading variant="h4">Réserver un premier échange</Heading>
-    <FormReservation />
-  </Modal>
 </Layout>

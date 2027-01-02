@@ -24,3 +24,13 @@ export const OFFERS_URL = "/Offres";
 export const ADVICE_URL = "/conseil-strategie-ia";
 /** Address of the page that holds `#calcul` and `#demo`. Set to `/` once it replaces the home page. */
 export const HOME_URL = "/accueil-v7";
+/** Consulting topics, in order. Used by the checklist and the booking form. */
+export const SUJETS_CONSEIL: string[] = [
+  "Faire le point : où l'IA peut aider, où elle n'apporte rien",
+  "Relire un devis ou une proposition d'IA déjà reçus",
+  "Les données : ce qui peut partir, ce qui doit rester",
+  "Louer, acheter ou faire construire",
+  "Choisir ses modèles d'IA et ses fournisseurs",
+  "Par quoi commencer, et quoi mesurer",
+  "Tirer davantage de vos outils actuels",
+];

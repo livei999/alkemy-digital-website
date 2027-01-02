@@ -112,12 +112,15 @@ const groupes = [
             </li>
           </ul>
           <div class="nav_actions">
-            <Button
-              emphasis={conseil ? "primary" : "secondary"}
-              data-modal-open="reservation"
-            >
-              Réserver un premier échange
-            </Button>
+            {conseil ? (
+              <Button element="link" href="#reserver">
+                Réserver un créneau
+              </Button>
+            ) : (
+              <Button emphasis="secondary" data-modal-open="reservation">
+                Réserver un premier échange
+              </Button>
+            )}
             <Button
               element="link"
               emphasis={conseil ? "secondary" : "primary"}

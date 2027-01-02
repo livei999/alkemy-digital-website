@@ -2,8 +2,7 @@
 import Button from "@/components/Button.astro";
 import Input from "@/components/form/Input.astro";
 import Select from "@/components/form/Select.astro";
-import Textarea from "@/components/form/Textarea.astro";
-import { CONTACT_EMAIL } from "@/consts.ts";
+import { CONTACT_EMAIL, SUJETS_CONSEIL } from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -12,11 +11,33 @@ interface Props {
   bouton?: string;
 }
 
-const { render = true, bouton = "Envoyer ma situation" } = Astro.props;
+const { render = true, bouton = "Demander un créneau" } = Astro.props;
 ---
 
 {render && (
   <form class="form-situation_wrap" data-contact={CONTACT_EMAIL} novalidate>
+    <fieldset class="form-situation_choix">
+      <legend>Quel format&#160;?</legend>
+      <label>
+        <input
+          type="radio"
+          name="format"
+          value="Séance de 2 h (300 € HT)"
+          data-cle="seance"
+          checked
+        />
+        Séance de 2 h · 300 € HT
+      </label>
+      <label>
+        <input
+          type="radio"
+          name="format"
+          value="Cadrage IA, 3 séances (900 € HT)"
+          data-cle="cadrage"
+        />
+        Cadrage IA · 900 € HT
+      </label>
+    </fieldset>
     <div class="form-situation_paire">
       <Input
         label="Prénom"
@@ -50,30 +71,21 @@ const { render = true, bouton = "Envoyer ma situation" } = Astro.props;
         ]}
       />
     </div>
+    <Select
+      label="Sujet principal"
+      name="sujet"
+      placeholder="Choisir"
+      options={SUJETS_CONSEIL}
+    />
     <Input
-      label="Les outils que vous utilisez déjà"
-      name="outils"
-      placeholder="Excel, agenda, logiciel de devis…"
+      label="Outil ou devis concerné"
+      name="outil"
+      placeholder=""
       autocomplete="off"
     />
-    <Textarea
-      label="Ce qui vous prend du temps"
-      name="temps"
-      minLines={4}
-      required
-    />
-    <fieldset class="form-situation_choix">
-      <legend>Avez-vous déjà reçu un devis pour un projet d'IA&#160;?</legend>
-      <label>
-        <input type="radio" name="devis" value="Oui" /> Oui
-      </label>
-      <label>
-        <input type="radio" name="devis" value="Non" /> Non
-      </label>
-    </fieldset>
     <p class="form-situation_erreur" role="alert" hidden>
-      Indiquez votre prénom, une adresse e-mail valide (par exemple
-      nom@entreprise.fr) et ce qui vous prend du temps.
+      Indiquez votre prénom et une adresse e-mail valide, par exemple
+      nom@entreprise.fr.
     </p>
     <p class="form-situation_mention text-style-small">
       N'indiquez ni mot de passe, ni donnée de santé. Ces informations servent
@@ -98,9 +110,7 @@ const { render = true, bouton = "Envoyer ma situation" } = Astro.props;
     const erreur = form.querySelector<HTMLElement>(".form-situation_erreur");
     const suite = form.querySelector<HTMLElement>(".form-situation_suite");
     const requis = [
-      ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        ".field-control[required]",
-      ),
+      ...form.querySelectorAll<HTMLInputElement>(".field-control[required]"),
     ];
 
     form.addEventListener("submit", (event) => {
@@ -123,31 +133,21 @@ const { render = true, bouton = "Envoyer ma situation" } = Astro.props;
       const donnees = new FormData(form);
       const lire = (nom: string) =>
         String(donnees.get(nom) ?? "").trim() || "non précisé";
-      const cochees = [
-        ...document.querySelectorAll<HTMLInputElement>(
-          ".situations_wrap input:checked",
-        ),
-      ].map((champ) => `- ${champ.value}`);
       const corps = [
         "Bonjour,",
         "",
-        "Voici ma situation.",
+        "Je souhaite réserver un créneau de conseil.",
         "",
+        `Format : ${lire("format")}`,
         `Prénom : ${lire("prenom")}`,
         `E-mail : ${lire("email")}`,
         `Secteur : ${lire("secteur")}`,
         `Taille : ${lire("taille")}`,
-        `Outils utilisés : ${lire("outils")}`,
-        `Devis IA déjà reçu : ${lire("devis")}`,
-        "",
-        "Ce qui me prend du temps :",
-        lire("temps"),
-        ...(cochees.length
-          ? ["", "Les situations où je me reconnais :", ...cochees]
-          : []),
+        `Sujet principal : ${lire("sujet")}`,
+        `Outil ou devis concerné : ${lire("outil")}`,
       ].join("\r\n");
       suite.hidden = false;
-      location.href = `mailto:${form.dataset.contact}?subject=${encodeURIComponent("Ma situation (conseil)")}&body=${encodeURIComponent(corps)}`;
+      location.href = `mailto:${form.dataset.contact}?subject=${encodeURIComponent("Réserver un créneau de conseil")}&body=${encodeURIComponent(corps)}`;
     });
   }
 </script>

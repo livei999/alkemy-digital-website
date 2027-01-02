@@ -1,71 +1,154 @@
 ---
+import Button from "@/components/Button.astro";
+import { slotContent } from "@/utils/slots.ts";
+import { SUJETS_CONSEIL } from "@/consts.ts";
+
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
   /** Group label for screen readers. */
   legende?: string;
-  /** Situations, one per line. */
-  situations?: string;
-  /** Line shown before anything is ticked. */
-  consigne?: string;
-  /** Link label once at least one is ticked. */
-  lien?: string;
-  /** Link destination. */
+  /** Sectors, separated by commas. */
+  secteurs?: string;
+  /** Destination of the booking buttons. */
   href?: string;
 }
 
 const {
   render = true,
-  legende = "Situations",
-  situations = "",
-  consigne = "Cochez celles qui vous parlent : elles seront reprises dans votre message.",
-  lien = "Continuer avec ces situations",
-  href = "#situation",
+  legende = "Cochez ce qui vous ressemble",
+  secteurs = "BTP, garage, organisme de formation, cabinet comptable, agence immobilière, hôtellerie-restauration, autre",
+  href = "#reserver",
 } = Astro.props;
 
-const liste = situations
-  .split("\n")
-  .map((ligne) => ligne.trim())
+const content = await slotContent(Astro.slots);
+const choix = secteurs
+  .split(",")
+  .map((s) => s.trim())
   .filter(Boolean);
 ---
 
-{render && liste.length > 0 && (
-  <fieldset class="situations_wrap">
-    <legend class="sr-only">{legende}</legend>
-    {liste.map((texte) => (
-      <label class="situations_option">
-        <input type="checkbox" name="situation" value={texte} />
-        <span>{texte}</span>
-      </label>
-    ))}
-    <p class="situations_pied">
-      <span role="status">{consigne}</span>
-      <a href={href} hidden>
-        {lien}
-      </a>
-    </p>
-  </fieldset>
+{render && content && (
+  <div class="situations_wrap" data-noms={JSON.stringify(SUJETS_CONSEIL)}>
+    <fieldset class="situations_liste">
+      <legend class="sr-only">{legende}</legend>
+      <Fragment set:html={content} />
+    </fieldset>
+    <label class="situations_secteur">
+      <span>Votre secteur (facultatif)</span>
+      <select class="field-control">
+        <option value="">Choisir</option>
+        {choix.map((nom) => (
+          <option>{nom}</option>
+        ))}
+      </select>
+    </label>
+    <div class="situations_resultat" hidden>
+      <div role="status">
+        <p class="situations_titre text-style-h6" />
+        <ul class="situations_reponses" />
+        <p class="situations_suite" />
+      </div>
+      <div class="situations_actions">
+        <Button element="link" href={href} data-format="cadrage">
+          Réserver le Cadrage IA
+        </Button>
+        <Button
+          element="link"
+          href={href}
+          emphasis="secondary"
+          data-format="seance"
+        >
+          Réserver une séance de 2 h
+        </Button>
+      </div>
+    </div>
+  </div>
 )}
 
 <script>
-  for (const groupe of document.querySelectorAll<HTMLElement>(
+  for (const bloc of document.querySelectorAll<HTMLElement>(
     ".situations_wrap",
   )) {
-    const statut = groupe.querySelector<HTMLElement>("[role=status]");
-    const lien = groupe.querySelector<HTMLElement>(".situations_pied a");
-    const consigne = statut?.textContent ?? "";
-    const total = groupe.querySelectorAll("input").length;
-    const compter = () => {
-      const n = groupe.querySelectorAll("input:checked").length;
-      if (statut)
-        statut.textContent =
-          n === 0
-            ? consigne
-            : `${n} situation${n > 1 ? "s" : ""} sur ${total}.`;
-      if (lien) lien.hidden = n === 0;
+    const noms: string[] = JSON.parse(bloc.dataset.noms ?? "[]");
+    const resultat = bloc.querySelector<HTMLElement>(".situations_resultat");
+    const titre = bloc.querySelector<HTMLElement>(".situations_titre");
+    const reponses = bloc.querySelector<HTMLElement>(".situations_reponses");
+    const suite = bloc.querySelector<HTMLElement>(".situations_suite");
+    const cadrage = bloc.querySelector<HTMLElement>('[data-format="cadrage"]');
+    const seance = bloc.querySelector<HTMLElement>('[data-format="seance"]');
+    const secteur = bloc.querySelector("select");
+    if (!resultat || !titre || !reponses || !suite || !cadrage || !seance)
+      continue;
+    let principal = "";
+
+    const afficher = () => {
+      const coches = [
+        ...bloc.querySelectorAll<HTMLInputElement>("input:checked"),
+      ];
+      resultat.hidden = coches.length === 0;
+      if (coches.length === 0) return;
+
+      const compte = new Map<string, number>();
+      for (const coche of coches)
+        for (const s of (coche.dataset.sujets ?? "").split(",")) {
+          const n = s.trim();
+          if (n) compte.set(n, (compte.get(n) ?? 0) + 1);
+        }
+      const sujets = [...compte].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+      principal = sujets[0] ?? "";
+
+      const peu = coches.length < 3;
+      const large = !peu && sujets.length > 2;
+      const lignes = peu
+        ? coches.map((c) => c.dataset.reglage ?? "")
+        : [...sujets].sort().map((n) => noms[Number(n) - 1] ?? "");
+
+      titre.textContent = peu
+        ? "Vos outils semblent suffire."
+        : large
+          ? "Vos sujets se tiennent entre eux :"
+          : "Une séance de 2 h couvre vos sujets :";
+      reponses.replaceChildren(
+        ...lignes.filter(Boolean).map((texte) => {
+          const li = document.createElement("li");
+          li.textContent = texte;
+          return li;
+        }),
+      );
+      suite.textContent = peu
+        ? "Vous pouvez faire ce réglage vous-même. Si une question précise reste ouverte, une séance de 2 h suffit."
+        : large
+          ? "Le Cadrage IA les traite dans l'ordre, en trois séances. Vous pouvez aussi commencer par une seule."
+          : "";
+      if (peu && coches.length > 1)
+        suite.textContent = suite.textContent.replace(
+          "ce réglage",
+          "ces réglages",
+        );
+      cadrage.hidden = !large;
+      seance.hidden = false;
     };
-    groupe.addEventListener("change", compter);
-    compter();
+
+    bloc.addEventListener("change", afficher);
+
+    /* Carries the choice to the booking form, where it stays visible and editable. */
+    for (const bouton of [cadrage, seance])
+      bouton.addEventListener("click", () => {
+        const form = document.querySelector<HTMLFormElement>(
+          ".form-situation_wrap",
+        );
+        if (!form) return;
+        const format = form.querySelector<HTMLInputElement>(
+          `[name="format"][data-cle="${bouton.dataset.format}"]`,
+        );
+        if (format) format.checked = true;
+        const sujet = form.querySelector<HTMLSelectElement>('[name="sujet"]');
+        if (sujet && principal) sujet.selectedIndex = Number(principal);
+        const champ = form.querySelector<HTMLInputElement>('[name="secteur"]');
+        if (champ && secteur?.value) champ.value = secteur.value;
+      });
+    afficher();
   }
 </script>
 
@@ -73,11 +156,17 @@ const liste = situations
   @layer components {
     .situations_wrap {
       display: grid;
+      gap: var(--space-5);
       width: 100%;
-      min-width: 0;
-      padding: 0;
-      border: 0;
       line-height: 1.45;
+      text-align: start;
+
+      .situations_liste {
+        display: grid;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+      }
 
       .situations_option {
         display: grid;
@@ -93,20 +182,43 @@ const liste = situations
           accent-color: var(--highlight);
         }
         &:has(:checked) {
-          font-weight: var(--primary-medium);
+          background-color: var(--highlight-soft);
         }
       }
 
-      .situations_pied {
+      .situations_secteur {
+        display: grid;
+        gap: 0.5rem;
+        max-width: 22rem;
+        & select {
+          min-height: 2.75rem;
+          border-color: var(--border-strong);
+        }
+      }
+
+      .situations_resultat {
+        display: grid;
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-5) var(--space-6);
+        background-color: var(--highlight-soft);
+        border-radius: var(--radius-drop);
+        & > [role="status"] {
+          display: grid;
+          gap: 0.875rem;
+        }
+      }
+
+      .situations_reponses {
+        display: grid;
+        gap: 0.5rem;
+        padding-inline-start: 1.25rem;
+        list-style: disc;
+      }
+
+      .situations_actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem 1rem;
-        padding-top: var(--space-4);
-        color: var(--text-2);
-        & a {
-          color: var(--link-text);
-          text-decoration: underline;
-        }
+        gap: 0.75rem;
       }
 
       [hidden] {

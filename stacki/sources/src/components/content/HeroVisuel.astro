@@ -9,20 +9,28 @@ interface Props {
   image?: ImageMetadata | string;
   /** Image alt text. Omit for decorative images. */
   imageAlt?: string;
+  /** Image shape on wide screens. */
+  format?: "portrait" | "paysage";
 }
 
-const { render = true, image, imageAlt } = Astro.props;
+const { render = true, image, imageAlt, format = "portrait" } = Astro.props;
 const content = await slotContent(Astro.slots);
 ---
 
 {render && image && (
-  <div class:list={["hero-visuel_wrap", content && "avec-carte"]}>
+  <div
+    class:list={[
+      "hero-visuel_wrap",
+      format === "paysage" && format,
+      content && "avec-carte",
+    ]}
+  >
     <div class="hero-visuel_photo">
       <Img
         src={image}
         alt={imageAlt}
         variant="constrained"
-        sizes="(min-width: 64rem) 36rem, 100vw"
+        sizes="(min-width: 64rem) 46rem, 100vw"
         loading="eager"
         fetchPriority="high"
       />
@@ -37,6 +45,16 @@ const content = await slotContent(Astro.slots);
 
 <style is:global>
   @layer components {
+    /* A landscape image takes the wider column. */
+    @media (width >= 64rem) {
+      .columns:has(> * > .hero-visuel_wrap.paysage) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        & > :last-child {
+          align-self: center;
+        }
+      }
+    }
+
     .hero-visuel_wrap {
       position: relative;
       width: 100%;
@@ -58,6 +76,13 @@ const content = await slotContent(Astro.slots);
         margin-top: -4rem;
       }
 
+      &.paysage .hero-visuel_photo {
+        aspect-ratio: 8 / 5;
+        & > * {
+          object-position: center;
+        }
+      }
+
       @media (width >= 64rem) {
         &.avec-carte {
           padding-bottom: 6rem;
@@ -67,6 +92,13 @@ const content = await slotContent(Astro.slots);
           aspect-ratio: 4 / 5;
           & > * {
             object-position: 74% 40%;
+          }
+        }
+
+        &.paysage .hero-visuel_photo {
+          aspect-ratio: 8 / 5;
+          & > * {
+            object-position: center;
           }
         }
 

@@ -1,0 +1,21 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Situation, in the visitor's words. */
+  texte?: string;
+  /** Linked topic numbers, main one first, separated by commas. */
+  sujets?: string;
+  /** Setting the visitor can do alone. */
+  reglage?: string;
+}
+
+const { render = true, texte, sujets = "", reglage } = Astro.props;
+---
+
+{render && texte && (
+  <label class="situations_option">
+    <input type="checkbox" data-sujets={sujets} data-reglage={reglage} />
+    <span>{texte}</span>
+  </label>
+)}
