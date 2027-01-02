@@ -16,7 +16,7 @@ const content = await slotContent(Astro.slots);
 ---
 
 {render && image && (
-  <div class="hero-visuel_wrap">
+  <div class:list={["hero-visuel_wrap", content && "avec-carte"]}>
     <div class="hero-visuel_photo">
       <Img
         src={image}
@@ -59,7 +59,9 @@ const content = await slotContent(Astro.slots);
       }
 
       @media (width >= 64rem) {
-        padding-bottom: 6rem;
+        &.avec-carte {
+          padding-bottom: 6rem;
+        }
 
         .hero-visuel_photo {
           aspect-ratio: 4 / 5;

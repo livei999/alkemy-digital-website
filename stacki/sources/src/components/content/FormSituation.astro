@@ -1,0 +1,229 @@
+---
+import Button from "@/components/Button.astro";
+import Input from "@/components/form/Input.astro";
+import Select from "@/components/form/Select.astro";
+import Textarea from "@/components/form/Textarea.astro";
+import { CONTACT_EMAIL } from "@/consts.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Submit label. */
+  bouton?: string;
+}
+
+const { render = true, bouton = "Envoyer ma situation" } = Astro.props;
+---
+
+{render && (
+  <form class="form-situation_wrap" data-contact={CONTACT_EMAIL} novalidate>
+    <div class="form-situation_paire">
+      <Input
+        label="Prénom"
+        name="prenom"
+        variant="first-name"
+        placeholder=""
+        required
+      />
+      <Input
+        label="E-mail"
+        name="email"
+        variant="email"
+        placeholder=""
+        required
+      />
+      <Input
+        label="Votre secteur"
+        name="secteur"
+        placeholder=""
+        autocomplete="off"
+      />
+      <Select
+        label="Taille de l'entreprise"
+        name="taille"
+        placeholder="Choisir"
+        options={[
+          "1 personne",
+          "2 à 9 personnes",
+          "10 à 49 personnes",
+          "50 personnes et plus",
+        ]}
+      />
+    </div>
+    <Input
+      label="Les outils que vous utilisez déjà"
+      name="outils"
+      placeholder="Excel, agenda, logiciel de devis…"
+      autocomplete="off"
+    />
+    <Textarea
+      label="Ce qui vous prend du temps"
+      name="temps"
+      minLines={4}
+      required
+    />
+    <fieldset class="form-situation_choix">
+      <legend>Avez-vous déjà reçu un devis pour un projet d'IA&#160;?</legend>
+      <label>
+        <input type="radio" name="devis" value="Oui" /> Oui
+      </label>
+      <label>
+        <input type="radio" name="devis" value="Non" /> Non
+      </label>
+    </fieldset>
+    <p class="form-situation_erreur" role="alert" hidden>
+      Indiquez votre prénom, une adresse e-mail valide (par exemple
+      nom@entreprise.fr) et ce qui vous prend du temps.
+    </p>
+    <p class="form-situation_mention text-style-small">
+      N'indiquez ni mot de passe, ni donnée de santé. Ces informations servent
+      seulement à répondre à votre demande. Pour les consulter ou les
+      supprimer&#160;: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+    <div>
+      <Button type="submit">{bouton}</Button>
+    </div>
+    <p class="form-situation_suite" role="status" hidden>
+      Votre messagerie s'ouvre avec un message prêt à envoyer. Si rien ne
+      s'ouvre, écrivez à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      .
+    </p>
+  </form>
+)}
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    ".form-situation_wrap",
+  )) {
+    const erreur = form.querySelector<HTMLElement>(".form-situation_erreur");
+    const suite = form.querySelector<HTMLElement>(".form-situation_suite");
+    const requis = [
+      ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        ".field-control[required]",
+      ),
+    ];
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!erreur || !suite) return;
+
+      let premier: HTMLElement | undefined;
+      for (const champ of requis) {
+        const ok = champ.value.trim() !== "" && champ.checkValidity();
+        champ.setAttribute("aria-invalid", String(!ok));
+        if (!ok) premier ??= champ;
+      }
+      erreur.hidden = !premier;
+      suite.hidden = true;
+      if (premier) {
+        premier.focus();
+        return;
+      }
+
+      const donnees = new FormData(form);
+      const lire = (nom: string) =>
+        String(donnees.get(nom) ?? "").trim() || "non précisé";
+      const cochees = [
+        ...document.querySelectorAll<HTMLInputElement>(
+          ".situations_wrap input:checked",
+        ),
+      ].map((champ) => `- ${champ.value}`);
+      const corps = [
+        "Bonjour,",
+        "",
+        "Voici ma situation.",
+        "",
+        `Prénom : ${lire("prenom")}`,
+        `E-mail : ${lire("email")}`,
+        `Secteur : ${lire("secteur")}`,
+        `Taille : ${lire("taille")}`,
+        `Outils utilisés : ${lire("outils")}`,
+        `Devis IA déjà reçu : ${lire("devis")}`,
+        "",
+        "Ce qui me prend du temps :",
+        lire("temps"),
+        ...(cochees.length
+          ? ["", "Les situations où je me reconnais :", ...cochees]
+          : []),
+      ].join("\r\n");
+      suite.hidden = false;
+      location.href = `mailto:${form.dataset.contact}?subject=${encodeURIComponent("Ma situation (conseil)")}&body=${encodeURIComponent(corps)}`;
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .form-situation_wrap {
+      display: grid;
+      gap: var(--space-5);
+      width: 100%;
+      line-height: 1.45;
+      text-align: start;
+
+      .form-situation_paire {
+        display: grid;
+        gap: var(--space-4);
+        @media (width >= 30rem) {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .field-control {
+        border-color: var(--border-strong);
+        &[aria-invalid="true"] {
+          border-color: var(--warning);
+        }
+      }
+
+      .form-situation_choix {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        & legend {
+          margin-bottom: 0.5rem;
+          padding: 0;
+        }
+        & label {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          min-height: 2.75rem;
+          cursor: pointer;
+        }
+        & input {
+          width: 1.25rem;
+          height: 1.25rem;
+          accent-color: var(--highlight);
+        }
+      }
+
+      .form-situation_mention {
+        color: var(--text-2);
+      }
+
+      .form-situation_erreur,
+      .form-situation_suite {
+        padding: 1rem;
+        border-radius: var(--radius-small);
+        text-box: normal;
+      }
+
+      .form-situation_erreur {
+        background-color: var(--warning-soft);
+        color: var(--warning);
+      }
+
+      .form-situation_suite {
+        background-color: var(--highlight-soft);
+      }
+
+      [hidden] {
+        display: none;
+      }
+    }
+  }
+</style>

@@ -1,7 +1,13 @@
 ---
 import Icon from "@/components/media/Icon.astro";
 import logo from "@/assets/logo/logo-alkemy.svg";
-import { CONTACT_EMAIL, HOME_URL, OFFERS_URL, SITE_NAME } from "@/consts.ts";
+import {
+  ADVICE_URL,
+  CONTACT_EMAIL,
+  HOME_URL,
+  OFFERS_URL,
+  SITE_NAME,
+} from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -16,7 +22,7 @@ const colonnes = [
     liens: [
       { href: HOME_URL, nom: "Assistant téléphonique" },
       { href: OFFERS_URL, nom: "Offres" },
-      { href: `${OFFERS_URL}#conseil`, nom: "Conseil" },
+      { href: ADVICE_URL, nom: "Conseil" },
       { href: `${HOME_URL}#calcul`, nom: "Calculateur" },
       { href: `${HOME_URL}#demo`, nom: "Démo" },
     ],

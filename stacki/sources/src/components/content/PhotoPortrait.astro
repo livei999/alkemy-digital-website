@@ -1,0 +1,53 @@
+---
+import Img from "@/components/media/Img.astro";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Image source. Shows a marked space until it is set. */
+  image?: ImageMetadata | string;
+  /** Image alt text. */
+  imageAlt?: string;
+  /** Text shown while the image is missing. */
+  attente?: string;
+}
+
+const {
+  render = true,
+  image,
+  imageAlt,
+  attente = "Photo à fournir",
+} = Astro.props;
+---
+
+{render && (
+  <div class:list={["photo-portrait_wrap", !image && "vide"]}>
+    {image ? <Img src={image} alt={imageAlt} /> : <p>{attente}</p>}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .photo-portrait_wrap {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-drop);
+      overflow: clip;
+
+      & > .image {
+        width: 100%;
+        height: 100%;
+      }
+
+      &.vide {
+        place-items: center;
+        padding: var(--space-5);
+        text-align: center;
+        background-color: var(--warning-soft);
+        color: var(--warning);
+        border: var(--border-width) dashed currentcolor;
+      }
+    }
+  }
+</style>

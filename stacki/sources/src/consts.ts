@@ -11,6 +11,7 @@ export const SITE_LOCALE = "fr-FR";
 export const NOINDEX_ROUTES: string[] = [
   "/404",
   "/accueil-v7",
+  "/conseil-strategie-ia",
   "/example-components",
 ];
 /** Contact address. */
@@ -19,5 +20,7 @@ export const CONTACT_EMAIL = "contact@alkemydigital.fr";
 export const DEMO_URL = "https://voice.alkemydigital.fr/client/?src=site";
 /** Offers page. Change here when the final address is set. */
 export const OFFERS_URL = "/Offres";
+/** Consulting page. */
+export const ADVICE_URL = "/conseil-strategie-ia";
 /** Address of the page that holds `#calcul` and `#demo`. Set to `/` once it replaces the home page. */
 export const HOME_URL = "/accueil-v7";

@@ -4,7 +4,13 @@ import NavLink from "@/components/global/NavLink.astro";
 import Button from "@/components/Button.astro";
 import arrow from "@/assets/icons/arrow.svg";
 import logo from "@/assets/logo/logo-alkemy.svg";
-import { DEMO_URL, HOME_URL, OFFERS_URL, SITE_NAME } from "@/consts.ts";
+import {
+  ADVICE_URL,
+  DEMO_URL,
+  HOME_URL,
+  OFFERS_URL,
+  SITE_NAME,
+} from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -14,6 +20,9 @@ interface Props {
 }
 
 const { render = true, overlap = false } = Astro.props;
+
+/** The advice page leads to Charles, the others to Alexia. */
+const conseil = Astro.url.pathname.replace(/\/+$/, "") === ADVICE_URL;
 
 const groupes = [
   {
@@ -45,7 +54,7 @@ const groupes = [
     titre: "Pour les dirigeants",
     liens: [
       {
-        href: `${OFFERS_URL}#conseil`,
+        href: ADVICE_URL,
         nom: "Conseil en stratégie IA",
         detail: "Tirer davantage de vos outils actuels",
       },
@@ -103,11 +112,15 @@ const groupes = [
             </li>
           </ul>
           <div class="nav_actions">
-            <Button emphasis="secondary" data-modal-open="reservation">
+            <Button
+              emphasis={conseil ? "primary" : "secondary"}
+              data-modal-open="reservation"
+            >
               Réserver un premier échange
             </Button>
             <Button
               element="link"
+              emphasis={conseil ? "secondary" : "primary"}
               href={DEMO_URL}
               target="_blank"
               rel="noopener"

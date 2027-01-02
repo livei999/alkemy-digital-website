@@ -1,0 +1,59 @@
+---
+import Heading from "@/components/typography/Heading.astro";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Small line above the title. */
+  repere?: string;
+  /** Step title. Supports inline markup. */
+  heading?: string;
+  /** Body text. Supports inline markup. */
+  text?: string;
+}
+
+const { render = true, repere, heading, text } = Astro.props;
+---
+
+{render && heading && (
+  <li class="etape_wrap">
+    {repere && <p class="etape_repere text-style-small">{repere}</p>}
+    <Heading tag="h3" variant="h5">
+      <Fragment set:html={heading} />
+    </Heading>
+    {text && (
+      <p class="etape_texte">
+        <Fragment set:html={text} />
+      </p>
+    )}
+  </li>
+)}
+
+<style is:global>
+  @layer components {
+    .etape_wrap {
+      display: grid;
+      gap: var(--space-3);
+      padding-block: var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+
+      & > h3 {
+        margin-block: 0;
+      }
+
+      .etape_repere {
+        color: var(--highlight);
+        font-weight: var(--primary-medium);
+      }
+
+      .etape_texte {
+        max-width: 34rem;
+        line-height: 1.5;
+      }
+    }
+  }
+</style>

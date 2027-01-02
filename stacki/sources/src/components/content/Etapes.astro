@@ -1,0 +1,31 @@
+---
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && content && (
+  <ol class="etapes_wrap">
+    <Fragment set:html={content} />
+  </ol>
+)}
+
+<style is:global>
+  @layer components {
+    .etapes_wrap {
+      display: grid;
+      width: 100%;
+      text-align: start;
+
+      &:not(:first-child) {
+        margin-top: var(--space-7);
+      }
+    }
+  }
+</style>

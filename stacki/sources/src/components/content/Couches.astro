@@ -1,0 +1,47 @@
+---
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && content && (
+  <ol class="couches_wrap">
+    <Fragment set:html={content} />
+  </ol>
+)}
+
+<style is:global>
+  @layer components {
+    .couches_wrap {
+      display: grid;
+      gap: 0.5rem;
+      width: 100%;
+      line-height: 1.45;
+      text-align: start;
+
+      & > li {
+        display: grid;
+        gap: 0.35rem;
+        padding: var(--space-4) var(--space-5);
+        background-color: var(--background-2);
+        border-radius: var(--radius-small);
+      }
+
+      & > li:last-child {
+        border-radius: var(--radius-small) var(--radius-small) 4.5rem
+          var(--radius-small);
+      }
+
+      & strong {
+        font-size: var(--text-large);
+        font-weight: var(--primary-medium);
+      }
+    }
+  }
+</style>

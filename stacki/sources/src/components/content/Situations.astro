@@ -1,0 +1,117 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Group label for screen readers. */
+  legende?: string;
+  /** Situations, one per line. */
+  situations?: string;
+  /** Line shown before anything is ticked. */
+  consigne?: string;
+  /** Link label once at least one is ticked. */
+  lien?: string;
+  /** Link destination. */
+  href?: string;
+}
+
+const {
+  render = true,
+  legende = "Situations",
+  situations = "",
+  consigne = "Cochez celles qui vous parlent : elles seront reprises dans votre message.",
+  lien = "Continuer avec ces situations",
+  href = "#situation",
+} = Astro.props;
+
+const liste = situations
+  .split("\n")
+  .map((ligne) => ligne.trim())
+  .filter(Boolean);
+---
+
+{render && liste.length > 0 && (
+  <fieldset class="situations_wrap">
+    <legend class="sr-only">{legende}</legend>
+    {liste.map((texte) => (
+      <label class="situations_option">
+        <input type="checkbox" name="situation" value={texte} />
+        <span>{texte}</span>
+      </label>
+    ))}
+    <p class="situations_pied">
+      <span role="status">{consigne}</span>
+      <a href={href} hidden>
+        {lien}
+      </a>
+    </p>
+  </fieldset>
+)}
+
+<script>
+  for (const groupe of document.querySelectorAll<HTMLElement>(
+    ".situations_wrap",
+  )) {
+    const statut = groupe.querySelector<HTMLElement>("[role=status]");
+    const lien = groupe.querySelector<HTMLElement>(".situations_pied a");
+    const consigne = statut?.textContent ?? "";
+    const total = groupe.querySelectorAll("input").length;
+    const compter = () => {
+      const n = groupe.querySelectorAll("input:checked").length;
+      if (statut)
+        statut.textContent =
+          n === 0
+            ? consigne
+            : `${n} situation${n > 1 ? "s" : ""} sur ${total}.`;
+      if (lien) lien.hidden = n === 0;
+    };
+    groupe.addEventListener("change", compter);
+    compter();
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .situations_wrap {
+      display: grid;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      line-height: 1.45;
+
+      .situations_option {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.875rem;
+        padding-block: 0.875rem;
+        border-bottom: var(--border-width) solid var(--border);
+        cursor: pointer;
+        & input {
+          width: 1.25rem;
+          height: 1.25rem;
+          margin-top: 0.1rem;
+          accent-color: var(--highlight);
+        }
+        &:has(:checked) {
+          font-weight: var(--primary-medium);
+        }
+      }
+
+      .situations_pied {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        padding-top: var(--space-4);
+        color: var(--text-2);
+        & a {
+          color: var(--link-text);
+          text-decoration: underline;
+        }
+      }
+
+      [hidden] {
+        display: none;
+      }
+    }
+  }
+</style>

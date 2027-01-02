@@ -1,0 +1,83 @@
+---
+import { slotContent } from "@/utils/slots.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Card title. */
+  titre?: string;
+  /** Closing line. */
+  conclusion?: string;
+}
+
+const {
+  render = true,
+  titre = "Compte rendu de séance",
+  conclusion,
+} = Astro.props;
+const content = await slotContent(Astro.slots);
+---
+
+{render && content && (
+  <div class="compte-rendu_wrap theme-invert" role="group" aria-label={titre}>
+    <p class="compte-rendu_tete text-style-small">
+      <span class="compte-rendu_etiquette">Exemple</span>
+      <span>{titre}</span>
+    </p>
+    <dl class="compte-rendu_liste">
+      <Fragment set:html={content} />
+    </dl>
+    {conclusion && <p class="compte-rendu_conclusion">{conclusion}</p>}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .compte-rendu_wrap {
+      display: grid;
+      gap: var(--space-4);
+      width: 100%;
+      padding: var(--space-5) var(--space-5) var(--space-6);
+      line-height: 1.45;
+      text-align: start;
+      border-radius: var(--radius-drop);
+
+      .compte-rendu_tete {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        color: var(--text-2);
+      }
+
+      .compte-rendu_etiquette {
+        padding: 0.25rem 0.5rem;
+        font-weight: var(--primary-bold);
+        background-color: var(--text);
+        color: var(--background);
+        border-radius: 0.25rem;
+      }
+
+      .compte-rendu_liste > div {
+        display: grid;
+        gap: 0.25rem;
+        padding-block: 0.875rem;
+        border-bottom: var(--border-width) dashed var(--border);
+      }
+
+      .compte-rendu_liste dt {
+        color: var(--text-2);
+      }
+
+      .compte-rendu_liste dd {
+        font-weight: var(--primary-medium);
+      }
+
+      .compte-rendu_conclusion {
+        padding-inline-end: 2.5rem;
+        font-weight: var(--primary-medium);
+        color: var(--humain);
+      }
+    }
+  }
+</style>

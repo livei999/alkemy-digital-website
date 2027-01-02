@@ -1,4 +1,6 @@
 ---
+import { slotContent } from "@/utils/slots.ts";
+
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
@@ -25,6 +27,8 @@ interface Props {
    * @max 70
    * @int */
   marge?: number;
+  /** Show the result first on wide screens. */
+  reverse?: boolean;
   /** Line below the result. */
   mention?: string;
 }
@@ -35,8 +39,11 @@ const {
   transformation = 25,
   montant = 3000,
   marge = 30,
+  reverse = false,
   mention = "Estimation faite avec vos chiffres, pas une promesse.",
 } = Astro.props;
+
+const intro = await slotContent(Astro.slots);
 
 const rappels = [
   { valeur: 20, texte: "Je rappelle presque tout dans l'heure" },
@@ -46,8 +53,13 @@ const rappels = [
 ---
 
 {render && (
-  <div class="calculateur_wrap">
+  <div class:list={["calculateur_wrap", reverse && "reversed"]}>
     <form class="calculateur_form" novalidate>
+      {intro && (
+        <div class="calculateur_intro">
+          <Fragment set:html={intro} />
+        </div>
+      )}
       <div class="calculateur_question">
         <label class="text-style-h6" for="calc-appels">
           Appels manqués par semaine
@@ -272,6 +284,12 @@ const rappels = [
       @media (width >= 64rem) {
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
         align-items: start;
+        &.reversed {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+          & > .calculateur_resultat {
+            order: -1;
+          }
+        }
       }
 
       .calculateur_form {

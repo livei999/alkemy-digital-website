@@ -22,9 +22,12 @@ import Replique from "@/components/content/Replique.astro";
 import Offre from "@/components/content/Offre.astro";
 import AValider from "@/components/content/AValider.astro";
 import RapportMensuel from "@/components/content/RapportMensuel.astro";
+import Etapes from "@/components/content/Etapes.astro";
+import Etape from "@/components/content/Etape.astro";
+import PhotoPortrait from "@/components/content/PhotoPortrait.astro";
 import FormReservation from "@/components/content/FormReservation.astro";
 import alexia_hero from "@/assets/images/alexia-hero.jpg";
-import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
+import { ADVICE_URL, DEMO_URL, OFFERS_URL } from "@/consts.ts";
 ---
 
 <Layout
@@ -60,72 +63,72 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
         slot="column2"
         image={alexia_hero}
         imageAlt="Une dirigeante à son bureau, une oreillette à l'oreille, prend des notes devant son écran."
-      >
-        <CarteResume
-          titre="Résumé d'appel manqué · mardi 14 h 32"
-          client="M. Martin, nouveau client"
-          demande="Remplacer une chaudière fioul par une pompe à chaleur"
-          urgence="Non"
-          adresse="12 rue des Lilas, Graulhet"
-          creneau="Jeudi, 16 h"
-          confirmation="Validé par vous. M. Martin reçoit la confirmation par SMS, puis un rappel la veille."
-        />
-      </HeroVisuel>
+      />
     </ContentWrapper>
   </Section>
 
   {/* Calculateur */}
   <Section id="calcul" class="surface-alt">
-    <ContentWrapper>
-      <Eyebrow>Vos chiffres</Eyebrow>
-      <Heading maxWidth={22}>
-        Combien vous coûtent les appels que vous ne prenez pas&#160;?
-      </Heading>
-      <Paragraph variant="large" maxWidth={56}>
-        Un appel manqué, c'est souvent un devis qui part chez le confrère
-        suivant. Faites le calcul avec vos propres chiffres.
-      </Paragraph>
-    </ContentWrapper>
     <CalculateurAppels
       appels={5}
       transformation={25}
       montant={3000}
       marge={30}
-    />
+      reverse
+    >
+      <Eyebrow>Vos chiffres</Eyebrow>
+      <Heading>
+        Combien vous coûtent les appels que vous ne prenez pas&#160;?
+      </Heading>
+      <Paragraph variant="large">
+        Un appel manqué, c'est souvent un devis qui part chez le confrère
+        suivant. Faites le calcul avec vos propres chiffres.
+      </Paragraph>
+    </CalculateurAppels>
   </Section>
 
   {/* Comment ça marche */}
   <Section>
-    <ContentWrapper>
+    <ContentWrapper variant="columns">
       <Eyebrow>Comment ça marche</Eyebrow>
-      <Heading maxWidth={20}>Il repère, il prépare, vous validez.</Heading>
-      <Paragraph variant="large" maxWidth={56}>
+      <Heading>Il repère, il prépare, vous validez.</Heading>
+      <Paragraph variant="large" maxWidth={46}>
         Vous gardez la main sur chaque rendez-vous. L'assistant s'occupe du
         décroché et de la prise de notes.
       </Paragraph>
+      <Etapes>
+        <Etape
+          repere="1 · Repérer"
+          heading="Il décroche et repère la demande"
+          text="Quand vous ne répondez pas, il prend l'appel, annonce qu'il est une intelligence artificielle et écoute ce que veut votre client."
+        />
+        <Etape
+          repere="2 · Préparer"
+          heading="Il prépare la fiche"
+          text="Nature des travaux, urgence, adresse, créneau proposé : vous recevez un résumé. Une urgence vous est signalée tout de suite."
+        />
+        <Etape
+          repere="3 · Valider"
+          heading="Vous validez d'un clic"
+          text="Vous confirmez le rendez-vous ou vous rappelez vous-même. Rien n'est engagé sans vous."
+        />
+      </Etapes>
+      <CarteResume
+        slot="column2"
+        titre="Résumé d'appel manqué · mardi 14 h 32"
+        client="M. Martin, nouveau client"
+        demande="Remplacer une chaudière fioul par une pompe à chaleur"
+        urgence="Non"
+        adresse="12 rue des Lilas, Graulhet"
+        creneau="Jeudi, 16 h"
+        confirmation="Validé par vous. M. Martin reçoit la confirmation par SMS, puis un rappel la veille."
+      />
     </ContentWrapper>
-    <Grid medium={3}>
-      <Card
-        eyebrow="1 · Repérer"
-        heading="Il décroche et repère la demande"
-        text="Quand vous ne répondez pas, il prend l'appel, annonce qu'il est une intelligence artificielle et écoute ce que veut votre client."
-      />
-      <Card
-        eyebrow="2 · Préparer"
-        heading="Il prépare la fiche"
-        text="Nature des travaux, urgence, adresse, créneau proposé : vous recevez un résumé. Une urgence vous est signalée tout de suite."
-      />
-      <Card
-        eyebrow="3 · Valider"
-        heading="Vous validez d'un clic"
-        text="Vous confirmez le rendez-vous ou vous rappelez vous-même. Rien n'est engagé sans vous."
-      />
-    </Grid>
   </Section>
 
   {/* Démo */}
   <Section id="demo" theme="dark">
-    <ContentWrapper variant="columns">
+    <ContentWrapper variant="columns" reverse>
       <Eyebrow>Démo</Eyebrow>
       <Heading>Parlez trois minutes à Alexia.</Heading>
       <Paragraph variant="large" maxWidth={46}>
@@ -173,77 +176,60 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
 
   {/* Prix */}
   <Section id="prix">
-    <ContentWrapper>
+    <ContentWrapper variant="sticky-content">
       <Eyebrow>Ce que vous payez</Eyebrow>
-      <Heading maxWidth={22}>
-        Une mise en place, puis c'est vous qui choisissez.
-      </Heading>
-      <Paragraph variant="large" maxWidth={60}>
-        L'assistant est installé sur un serveur à votre nom. Ensuite, deux
-        façons de continuer&#160;: l'assistant seul, ou avec le suivi mensuel.
-        Nous vous conseillons le suivi.
+      <Heading>Une mise en place, puis un suivi chaque mois.</Heading>
+      <Paragraph variant="large" maxWidth={46}>
+        L'assistant est installé sur un serveur à votre nom. Le suivi mensuel
+        fait partie de l'offre&#160;: un assistant qui répond à vos clients a
+        besoin de quelqu'un qui le surveille et le règle.
       </Paragraph>
+      <Grid slot="column2">
+        <Offre
+          repere="Une fois · mise en place"
+          heading="Votre assistant, configuré pour votre métier"
+          prix="3 900 €"
+          unite="HT"
+        >
+          <ListeCoches>
+            <li>Deux ans de serveur compris</li>
+            <li>Le serveur est à votre nom</li>
+            <li>
+              Agenda Google ou Outlook relié, sinon un agenda installé pour vous
+            </li>
+            <li>Point à J+7 après la mise en service</li>
+          </ListeCoches>
+        </Offre>
+        <Offre
+          variant="recommandee"
+          repere="Ensuite · chaque mois"
+          heading="Le suivi mensuel"
+          prix="249 €"
+          unite="HT / mois"
+          text="Quelqu'un veille sur votre assistant : les pannes, les réglages, la sécurité."
+          note="Soit 412 € HT par mois sur les deux premières années, mise en place comprise."
+        >
+          <ListeCoches>
+            <li>
+              Panne prise en charge le jour même, tous les jours{" "}
+              <AValider>heure limite à fixer</AValider>
+            </li>
+            <li>Script modifié sous 48 h ouvrées</li>
+            <li>Mises à jour de sécurité de votre serveur</li>
+            <li>
+              Chaque mois, au choix&#160;: rapport en PDF, appel de 20 min avec
+              Charles, ou les deux
+            </li>
+            <li>100 SMS par mois inclus, au-delà au prix coûtant</li>
+          </ListeCoches>
+        </Offre>
+      </Grid>
     </ContentWrapper>
-    <Grid large={3}>
-      <Offre
-        repere="Une fois · mise en place"
-        heading="Votre assistant, configuré pour votre métier"
-        prix="3 900 €"
-        unite="HT"
-      >
-        <ListeCoches>
-          <li>Deux ans de serveur compris</li>
-          <li>Le serveur est à votre nom</li>
-          <li>
-            Agenda Google ou Outlook relié, sinon un agenda installé pour vous
-          </li>
-          <li>Point à J+7 après la mise en service</li>
-        </ListeCoches>
-      </Offre>
-      <Offre
-        variant="recommandee"
-        repere="Ensuite, au choix · notre recommandation"
-        heading="Assistant + suivi mensuel"
-        prix="249 €"
-        unite="HT / mois"
-        text="Quelqu'un veille sur votre assistant : les pannes, les réglages, la sécurité."
-        note="Soit 412 € HT par mois sur les deux premières années, mise en place comprise."
-      >
-        <ListeCoches>
-          <li>
-            Panne prise en charge le jour même, tous les jours{" "}
-            <AValider>heure limite à fixer</AValider>
-          </li>
-          <li>Script modifié sous 48 h ouvrées</li>
-          <li>Mises à jour de sécurité de votre serveur</li>
-          <li>
-            Chaque mois, au choix&#160;: rapport en PDF, appel de 20 min avec
-            Charles, ou les deux
-          </li>
-          <li>100 SMS par mois inclus, au-delà au prix coûtant</li>
-        </ListeCoches>
-      </Offre>
-      <Offre
-        repere="Ensuite, au choix · possible aussi"
-        heading="Assistant seul"
-        prix="Sans abonnement"
-        text="L'assistant reste à vous, sur votre serveur. Vous gérez la suite vous-même ou avec votre prestataire. <mark class='a-valider_wrap'>formule et prix à trancher</mark>"
-      >
-        <ListeCoches>
-          <li>L'assistant répond et vous envoie les fiches</li>
-        </ListeCoches>
-        <ListeCoches variant="tiret">
-          <li>Pannes&#160;: pas de prise en charge incluse</li>
-          <li>Modifications du script non incluses</li>
-          <li>Pas de rapport ni d'appel mensuel</li>
-        </ListeCoches>
-      </Offre>
-    </Grid>
   </Section>
 
   {/* Ce qu'il ne fait jamais */}
   <Section class="surface-alt">
-    <ContentWrapper variant="columns">
+    <ContentWrapper variant="columns" reverse>
       <Eyebrow>Ses limites</Eyebrow>
       <Heading maxWidth={18}>Ce que l'assistant ne fait jamais.</Heading>
       <ListeCoches slot="column2" variant="tiret">
@@ -260,36 +246,34 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
 
   {/* Mise en service */}
   <Section>
-    <ContentWrapper>
+    <ContentWrapper variant="columns">
       <Eyebrow>Mise en service</Eyebrow>
-      <Heading maxWidth={22}>
-        Vous pouvez encore dire non avant l'achat du matériel.
-      </Heading>
-      <Paragraph variant="large" maxWidth={60}>
+      <Heading>Vous pouvez encore dire non avant l'achat du matériel.</Heading>
+      <Paragraph variant="large" maxWidth={46}>
         Vous validez la fiche de configuration avant qu'on achète quoi que ce
         soit. Si elle ne vous convient pas, vous arrêtez&#160;: l'acompte vous
         est remboursé, moins 300&#160;€ HT.
       </Paragraph>
+      <Grid slot="column2">
+        <Card
+          heading="D'abord quand vous ne répondez pas"
+          text="Et en dehors des heures d'ouverture. Le reste du temps, votre téléphone sonne comme avant."
+        />
+        <Card
+          heading="Environ 2 h de votre temps"
+          text="Pour décrire votre métier, vos zones et vos créneaux."
+        />
+        <Card
+          heading="Un point à J+7"
+          text="On relit ensemble les premières fiches et on ajuste le script."
+        />
+      </Grid>
     </ContentWrapper>
-    <Grid medium={3}>
-      <Card
-        heading="D'abord quand vous ne répondez pas"
-        text="Et en dehors des heures d'ouverture. Le reste du temps, votre téléphone sonne comme avant."
-      />
-      <Card
-        heading="Environ 2 h de votre temps"
-        text="Pour décrire votre métier, vos zones et vos créneaux."
-      />
-      <Card
-        heading="Un point à J+7"
-        text="On relit ensemble les premières fiches et on ajuste le script."
-      />
-    </Grid>
   </Section>
 
   {/* Suivi mensuel */}
   <Section id="suivi" class="surface-alt">
-    <ContentWrapper variant="columns">
+    <ContentWrapper variant="columns" reverse>
       <Eyebrow>Le suivi mensuel</Eyebrow>
       <Heading>Chaque mois, vous savez ce qui s'est passé.</Heading>
       <Paragraph variant="large" maxWidth={46}>
@@ -308,20 +292,20 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
 
   {/* Qui vous répond */}
   <Section>
-    <ContentWrapper>
+    <ContentWrapper variant="columns">
       <Eyebrow>Qui vous répond</Eyebrow>
       <Heading>Charles Guillou, à Lavaur.</Heading>
-      <Paragraph variant="large" maxWidth={60}>
+      <Paragraph variant="large" maxWidth={46}>
         C'est lui qui vous appelle, configure votre assistant et vous suit
-        ensuite. Un seul interlocuteur, du premier échange au suivi.{" "}
-        <AValider>photo de Charles à fournir</AValider>
+        ensuite. Un seul interlocuteur, du premier échange au suivi.
       </Paragraph>
+      <PhotoPortrait slot="column2" attente="Photo de Charles à fournir" />
     </ContentWrapper>
   </Section>
 
   {/* Questions fréquentes */}
   <Section class="surface-alt">
-    <ContentWrapper variant="sticky-content">
+    <ContentWrapper variant="columns" reverse>
       <Eyebrow>Questions fréquentes</Eyebrow>
       <Heading>Ce qu'on nous demande avant de signer.</Heading>
       <Accordion slot="column2">
@@ -329,9 +313,10 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
           <Paragraph>
             Avant l'achat du matériel, vous arrêtez sur simple refus de la fiche
             de configuration&#160;: l'acompte vous est remboursé, moins
-            300&#160;€ HT. Après la mise en service, l'assistant et le serveur
-            restent à votre nom. Vous pouvez arrêter le suivi mensuel.{" "}
-            <AValider>préavis à préciser dans les CGV</AValider>
+            300&#160;€ HT. Si vous arrêtez le suivi plus tard, vous gardez le
+            serveur, vos données et votre numéro&#160;: seule la maintenance
+            s'arrête.{" "}
+            <AValider>durée et préavis à préciser dans les CGV</AValider>
           </Paragraph>
         </AccordionItem>
         <AccordionItem heading="Mes clients sauront-ils que c'est une IA ?">
@@ -364,8 +349,8 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
           <Paragraph>
             L'assistant téléphonique est pensé pour les entreprises du bâtiment.
             Pour une PME d'un autre secteur, commencez par le{" "}
-            <a href={`${OFFERS_URL}#conseil`}>conseil en stratégie IA</a>&#160;:
-            on regarde ensemble vos outils actuels.
+            <a href={ADVICE_URL}>conseil en stratégie IA</a>&#160;: on regarde
+            ensemble vos outils actuels.
           </Paragraph>
         </AccordionItem>
       </Accordion>
@@ -375,10 +360,10 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
   {/* Appel final */}
   <Section theme="dark">
     <HeroFond slot="background" />
-    <ContentWrapper>
+    <ContentWrapper variant="columns">
       <Eyebrow>Premier échange · gratuit · 20 à 30 min</Eyebrow>
-      <Heading maxWidth={18}>Réglons vos problèmes essentiels.</Heading>
-      <Paragraph variant="large" maxWidth={52}>
+      <Heading>Réglons vos problèmes essentiels.</Heading>
+      <Paragraph variant="large" maxWidth={46}>
         Un échange avec Charles pour voir si l'assistant a sa place dans votre
         entreprise. Si ce n'est pas le cas, il vous le dira.
       </Paragraph>
@@ -387,6 +372,10 @@ import { DEMO_URL, OFFERS_URL } from "@/consts.ts";
           Réserver un premier échange
         </Button>
       </ButtonWrapper>
+      <ListeCoches slot="column2">
+        <li>Cinq questions sur votre activité, aucune présentation</li>
+        <li>Un avis franc sur ce qui vaut la peine d'être réglé</li>
+      </ListeCoches>
     </ContentWrapper>
   </Section>
 
