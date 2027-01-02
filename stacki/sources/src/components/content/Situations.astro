@@ -10,7 +10,9 @@ interface Props {
   legende?: string;
   /** Sectors, separated by commas. */
   secteurs?: string;
-  /** Destination of the booking buttons. */
+  /** Button label. */
+  bouton?: string;
+  /** Button destination. */
   href?: string;
 }
 
@@ -18,6 +20,7 @@ const {
   render = true,
   legende = "Cochez ce qui vous ressemble",
   secteurs = "BTP, garage, organisme de formation, cabinet comptable, agence immobilière, hôtellerie-restauration, autre",
+  bouton = "En parler lors d'un premier échange",
   href = "#reserver",
 } = Astro.props;
 
@@ -50,16 +53,8 @@ const choix = secteurs
         <p class="situations_suite" />
       </div>
       <div class="situations_actions">
-        <Button element="link" href={href} data-format="cadrage">
-          Réserver le Cadrage IA
-        </Button>
-        <Button
-          element="link"
-          href={href}
-          emphasis="secondary"
-          data-format="seance"
-        >
-          Réserver une séance de 2 h
+        <Button element="link" href={href}>
+          {bouton}
         </Button>
       </div>
     </div>
@@ -75,12 +70,11 @@ const choix = secteurs
     const titre = bloc.querySelector<HTMLElement>(".situations_titre");
     const reponses = bloc.querySelector<HTMLElement>(".situations_reponses");
     const suite = bloc.querySelector<HTMLElement>(".situations_suite");
-    const cadrage = bloc.querySelector<HTMLElement>('[data-format="cadrage"]');
-    const seance = bloc.querySelector<HTMLElement>('[data-format="seance"]');
+    const lien = bloc.querySelector<HTMLElement>(".situations_actions a");
     const secteur = bloc.querySelector("select");
-    if (!resultat || !titre || !reponses || !suite || !cadrage || !seance)
-      continue;
+    if (!resultat || !titre || !reponses || !suite || !lien) continue;
     let principal = "";
+    let envisage = "seance";
 
     const afficher = () => {
       const coches = [
@@ -126,28 +120,26 @@ const choix = secteurs
           "ce réglage",
           "ces réglages",
         );
-      cadrage.hidden = !large;
-      seance.hidden = false;
+      envisage = large ? "cadrage" : "seance";
     };
 
     bloc.addEventListener("change", afficher);
 
     /* Carries the choice to the booking form, where it stays visible and editable. */
-    for (const bouton of [cadrage, seance])
-      bouton.addEventListener("click", () => {
-        const form = document.querySelector<HTMLFormElement>(
-          ".form-situation_wrap",
-        );
-        if (!form) return;
-        const format = form.querySelector<HTMLInputElement>(
-          `[name="format"][data-cle="${bouton.dataset.format}"]`,
-        );
-        if (format) format.checked = true;
-        const sujet = form.querySelector<HTMLSelectElement>('[name="sujet"]');
-        if (sujet && principal) sujet.selectedIndex = Number(principal);
-        const champ = form.querySelector<HTMLInputElement>('[name="secteur"]');
-        if (champ && secteur?.value) champ.value = secteur.value;
-      });
+    lien.addEventListener("click", () => {
+      const form = document.querySelector<HTMLFormElement>(
+        ".form-situation_wrap",
+      );
+      if (!form) return;
+      const format = form.querySelector<HTMLInputElement>(
+        `[name="format"][data-cle="${envisage}"]`,
+      );
+      if (format) format.checked = true;
+      const sujet = form.querySelector<HTMLSelectElement>('[name="sujet"]');
+      if (sujet && principal) sujet.selectedIndex = Number(principal);
+      const champ = form.querySelector<HTMLInputElement>('[name="secteur"]');
+      if (champ && secteur?.value) champ.value = secteur.value;
+    });
     afficher();
   }
 </script>

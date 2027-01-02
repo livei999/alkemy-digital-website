@@ -11,20 +11,28 @@ interface Props {
   bouton?: string;
 }
 
-const { render = true, bouton = "Demander un créneau" } = Astro.props;
+const { render = true, bouton = "Demander mon premier échange" } = Astro.props;
 ---
 
 {render && (
   <form class="form-situation_wrap" data-contact={CONTACT_EMAIL} novalidate>
     <fieldset class="form-situation_choix">
-      <legend>Quel format&#160;?</legend>
+      <legend>Qu'envisagez-vous ensuite&#160;?</legend>
+      <label>
+        <input
+          type="radio"
+          name="format"
+          value="Je ne sais pas encore"
+          checked
+        />
+        Je ne sais pas encore
+      </label>
       <label>
         <input
           type="radio"
           name="format"
           value="Séance de 2 h (300 € HT)"
           data-cle="seance"
-          checked
         />
         Séance de 2 h · 300 € HT
       </label>
@@ -136,9 +144,9 @@ const { render = true, bouton = "Demander un créneau" } = Astro.props;
       const corps = [
         "Bonjour,",
         "",
-        "Je souhaite réserver un créneau de conseil.",
+        "Je souhaite un premier échange au sujet du conseil.",
         "",
-        `Format : ${lire("format")}`,
+        `Format envisagé : ${lire("format")}`,
         `Prénom : ${lire("prenom")}`,
         `E-mail : ${lire("email")}`,
         `Secteur : ${lire("secteur")}`,
@@ -147,7 +155,7 @@ const { render = true, bouton = "Demander un créneau" } = Astro.props;
         `Outil ou devis concerné : ${lire("outil")}`,
       ].join("\r\n");
       suite.hidden = false;
-      location.href = `mailto:${form.dataset.contact}?subject=${encodeURIComponent("Réserver un créneau de conseil")}&body=${encodeURIComponent(corps)}`;
+      location.href = `mailto:${form.dataset.contact}?subject=${encodeURIComponent("Premier échange (conseil)")}&body=${encodeURIComponent(corps)}`;
     });
   }
 </script>

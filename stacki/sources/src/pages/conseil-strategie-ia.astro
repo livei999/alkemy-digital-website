@@ -43,7 +43,10 @@ import { HOME_URL } from "@/consts.ts";
         vous, et si vos outils actuels suffisent, on vous le dit.
       </Paragraph>
       <ButtonWrapper>
-        <Button element="link" href="#situations">
+        <Button element="link" href="#reserver">
+          Réserver un premier échange
+        </Button>
+        <Button element="link" href="#situations" emphasis="secondary">
           Voir si une séance vous serait utile
         </Button>
       </ButtonWrapper>
@@ -144,8 +147,8 @@ import { HOME_URL } from "@/consts.ts";
       <Eyebrow>Ce que vous payez</Eyebrow>
       <Heading>Deux formats, un même tarif.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        150&#160;€ HT de l'heure dans les deux cas. Vous choisissez selon
-        l'ampleur de votre question.
+        150&#160;€ HT de l'heure dans les deux cas. Vous choisissez après un
+        premier échange gratuit, selon l'ampleur de votre question.
       </Paragraph>
       <Paragraph maxWidth={46}>
         Si vous confiez ensuite une mise en place à Alkemy dans les 60 jours,
@@ -302,9 +305,14 @@ import { HOME_URL } from "@/consts.ts";
       </Paragraph>
       <Etapes slot="column2">
         <Etape
-          repere="Avant"
+          repere="D'abord"
+          heading="Un premier échange gratuit"
+          text="20 à 30 minutes avec Charles, pour savoir si une séance vous serait utile et sur quel sujet."
+        />
+        <Etape
+          repere="Avant la séance"
           heading="Vous réservez et vous réglez"
-          text="Le paiement se fait à la réservation."
+          text="Le paiement se fait à la réservation de la séance."
         />
         <Etape
           repere="Pendant"
@@ -391,11 +399,11 @@ import { HOME_URL } from "@/consts.ts";
   {/* Réservation */}
   <Section id="reserver" class="surface-alt">
     <ContentWrapper variant="columns" reverse column1Class="align-self-start">
-      <Eyebrow>Réservation</Eyebrow>
-      <Heading>Demandez un créneau.</Heading>
+      <Eyebrow>Premier échange · gratuit · 20 à 30 min</Eyebrow>
+      <Heading>Commencez par en parler avec Charles.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        Charles vous répond par e-mail avec ses disponibilités. Le nombre de
-        séances par mois est limité, parce que c'est lui qui les fait toutes.
+        Il vous répond par e-mail pour fixer un moment. Si vos outils actuels
+        suffisent, il vous le dit et on s'arrête là.
       </Paragraph>
       <FormSituation slot="column2" />
     </ContentWrapper>
@@ -405,15 +413,14 @@ import { HOME_URL } from "@/consts.ts";
   <Section theme="dark">
     <HeroFond slot="background" />
     <ContentWrapper variant="columns">
-      <Eyebrow>Avant de réserver</Eyebrow>
+      <Eyebrow>Premier échange · gratuit · 20 à 30 min</Eyebrow>
       <Heading>Réglons vos problèmes essentiels.</Heading>
       <Paragraph variant="large" maxWidth={46}>
-        Vous hésitez encore&#160;? Revenez à la liste des dix situations. Elle
-        vous dira si une séance vaut la peine.
+        On regarde ensemble si une séance vous serait utile. Vous décidez après.
       </Paragraph>
       <ButtonWrapper>
-        <Button element="link" href="#situations">
-          Voir si une séance vous serait utile
+        <Button element="link" href="#reserver">
+          Réserver un premier échange
         </Button>
       </ButtonWrapper>
       <Card
